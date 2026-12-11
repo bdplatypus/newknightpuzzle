@@ -1,0 +1,53 @@
+const express = require("express");
+const path = require("path");
+const crypto = require("crypto");
+const helmet = require("helmet");
+const { nextTick } = require("process");
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Set up view engine
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+// Middleware
+app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// Nonce setup
+app.use((req, res, next) => {
+    res.locals.cspNonce = crypto.randomBytes(16).toString("base64");
+    next();
+})
+
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: [
+                "'self'",
+                (req, res) => `'nonce-${res.locals.cspNonce}'`
+            ],
+            styleSrc: ["'self'"],
+        }
+    }
+}))
+
+// Routes
+app.get("/", (req, res) => {
+    res.render("index", {
+        title: "The Knight Puzzle",
+        message: "hi"
+    });
+})
+
+app.use((req, res) => {
+    res.status(404).render("notfound", {
+        title: "not found 404"
+    });
+})
+
+app.listen(PORT, () => {
+    console.log(`Hello! Server listening at port ${PORT}`)
+})

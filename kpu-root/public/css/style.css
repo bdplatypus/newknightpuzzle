@@ -1,0 +1,17 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    --theme: #97bc62;
+    --theme-yellow: #ffd700;
+    --theme-red: #f03a46;
+    --grey: #dddddd;
+    --grey-border: 2px solid var(--grey);
+    --no-border: 2px solid transparent;
+    font-family: Poppins, Helvetica, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
