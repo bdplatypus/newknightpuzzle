@@ -12,6 +12,8 @@ html, body {
     --grey-border: 2px solid var(--grey);
     --no-border: 2px solid white;
     --font-body: Poppins, Helvetica, sans-serif;
+    --text-color: black;
+    --text-fade: #888888;
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 300;
