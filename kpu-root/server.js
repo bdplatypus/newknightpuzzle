@@ -29,7 +29,14 @@ app.use(helmet({
                 "'self'",
                 (req, res) => `'nonce-${res.locals.cspNonce}'`
             ],
-            styleSrc: ["'self'"],
+            styleSrc: [
+                "'self'",
+                "https://fonts.googleapis.com"
+            ],
+            fontSrc: [
+                "'self'",
+                "https://fonts.gstatic.com"
+            ],
         }
     }
 }))

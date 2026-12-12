@@ -10,8 +10,9 @@ html, body {
     --theme-red: #f03a46;
     --grey: #dddddd;
     --grey-border: 2px solid var(--grey);
-    --no-border: 2px solid transparent;
-    font-family: Poppins, Helvetica, sans-serif;
+    --no-border: 2px solid white;
+    --font-body: Poppins, Helvetica, sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 300;
 }
