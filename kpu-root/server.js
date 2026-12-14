@@ -44,14 +44,19 @@ app.use(helmet({
 // Routes
 app.get("/", (req, res) => {
     res.render("index", {
-        title: "The Knight Puzzle",
-        message: "hi"
+        title: "The Knight Puzzle"
     });
+})
+
+app.post("/puzzles", (req, res) => {
+    res.status(200).json({
+        width: 8,
+    })
 })
 
 app.use((req, res) => {
     res.status(404).render("notfound", {
-        title: "not found 404"
+        title: "404 - Knight Puzzle"
     });
 })
 
