@@ -14,14 +14,14 @@ function navHome() {
 
 function navLearn() {
     document.getElementById("main").innerHTML = `
-        <div class="grid">
+        <div class="grid fit-content">
             <div>
-                <div class="square"></div>
-                <div class="square"></div>
+                <div class="square knight"></div>
+                <div class="square black"></div>
             </div>
             <div>
-                <div class="square"></div>
-                <div class="square"></div>
+                <div class="square black"></div>
+                <div class="square white"></div>
             </div>
         </div>
         <h2>How to play</h2>
@@ -33,15 +33,30 @@ function navLearn() {
     // Code to update move numbers and add event listener to button
 }
 
+function navArchive() {
+    document.getElementById("main").innerHTML = "";
+}
+
+function navGrandmaster() {
+    document.getElementById("main").innerHTML = "";
+}
+
+function navStats() {
+    document.getElementById("main").innerHTML = "";
+}
+
 function navPuzzle() {
     document.getElementById("main").innerHTML = `
-        <div class="grid" id="grid"></div>`;
+        <h2>Today's Puzzle</h2>
+        <div class="grid resize-content" id="grid"></div>
+        <p>14/27 moves</p>`;
     let inner = "";
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
+    let squares = puzzle.squares.split("-");
     for (let i = 0; i < puzzle.width; i++) {
         inner += "<div>"; // Without end tag
         for (let j = 0; j < puzzle.width; j++) {
-            inner += "<div class='square'></div>"
+            inner += squares[i][j] == "b" ? "<div class='square black'></div>" : squares[i][j] == "w" ? "<div class='square white'></div>" : squares[i][j] == "k" ? "<div class='square knight'></div>" :  "<div class='square finish'></div>"
         }
         inner += "</div>"; // End tag
     }
@@ -57,6 +72,11 @@ function navLinks(elemId) {
             e.classList.add("selected");
         }
     });
+    if (elemId == "header-a-stats") {
+        document.getElementById("header-a-stats").style.border = "var(--grey-border)";
+    } else {
+        document.getElementById("header-a-stats").style.border = "var(--no-border)";
+    }
 }
 
 // Header tab event listeners
@@ -73,9 +93,17 @@ document.querySelectorAll(".header>nav>a").forEach((a) => {
             navPuzzle();
         } else if (this.id == "header-a-learn") {
             navLearn();
+        } else if (this.id == "header-a-grandmaster") {
+            navGrandmaster();
+        } else if (this.id == "header-a-archive") {
+            navArchive();
         }
     });
 });
+document.getElementById("header-a-stats").addEventListener("click", function () {
+    navLinks("header-a-stats");
+    navStats();
+})
 
 navLinks("header-a-home");
 navHome();
@@ -85,9 +113,10 @@ fetch("/puzzles", {
     headers: {
         "Content-Type": "application/json",
     },
-    data: {
+    body: JSON.stringify({ // Fetch auto-converts string to JSON.
         puzzlenumber: 201,
-    }
+        puzzletype: "daily",
+    }),
 })
 .then(response => response.json())
 .then(response => {

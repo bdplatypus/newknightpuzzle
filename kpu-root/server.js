@@ -1,3 +1,9 @@
+// Puzzle generating algorithm
+function puzzleGenerate(width, randomKey, moves) {
+    return "bwwwwwwb-wwwwwwww-wwwkwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb"
+}
+
+// Use required libraries
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -49,9 +55,21 @@ app.get("/", (req, res) => {
 })
 
 app.post("/puzzles", (req, res) => {
-    res.status(200).json({
-        width: 8,
-    })
+    // Validation needed!
+
+    const reqbody = req.body; // Fetch auto-converts string to JSON.
+    if (reqbody.puzzletype == "grandmaster") {
+        res.status(200).json({
+            width: 12,
+            squares: puzzleGenerate(12, 7.9783908, 15),
+        })
+    } else {
+        res.status(200).json({
+            width: 8,
+            squares: puzzleGenerate(8, 7.9783908, 15),
+        })
+    }
+    
 })
 
 app.use((req, res) => {
