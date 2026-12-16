@@ -14,16 +14,7 @@ function navHome() {
 
 function navLearn() {
     document.getElementById("main").innerHTML = `
-        <div class="grid fit-content">
-            <div>
-                <div class="square knight"></div>
-                <div class="square black"></div>
-            </div>
-            <div>
-                <div class="square black"></div>
-                <div class="square white"></div>
-            </div>
-        </div>
+        <img class="kpu-instructions" src="/images/kpu-instructions.svg">
         <h2>How to play</h2>
         <p>Charge the knight piece across the board to the finish square by moving like a chess knight (L-shaped jumps).</p>
         <p>You can only land on white squares — plan your path carefully!</p>
@@ -47,7 +38,7 @@ function navStats() {
 
 function navPuzzle() {
     document.getElementById("main").innerHTML = `
-        <h2>Today's Puzzle</h2>
+        <h2>Puzzle #${datedays}</h2>
         <div class="grid resize-content" id="grid"></div>
         <p>14/27 moves</p>`;
     let inner = "";
@@ -107,6 +98,7 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
 
 navLinks("header-a-home");
 navHome();
+const datedays = 251;
 
 fetch("/puzzles", {
     method: "POST",
@@ -114,7 +106,7 @@ fetch("/puzzles", {
         "Content-Type": "application/json",
     },
     body: JSON.stringify({ // Fetch auto-converts string to JSON.
-        puzzlenumber: 201,
+        puzzlenumber: datedays,
         puzzletype: "daily",
     }),
 })

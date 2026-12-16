@@ -65,8 +65,6 @@
         border-right: var(--grey-border);
         border-bottom: var(--no-border);
         color: var(--text-color);
-        cursor: default;
-        pointer-events: none;
     }
 
     & a.icon.streak {
