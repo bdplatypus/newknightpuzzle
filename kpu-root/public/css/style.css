@@ -173,3 +173,13 @@ main .grid.resize-content>*>.square {
         border-color: var(--theme);
     }
 }
+
+.square.dot {
+    border: var(--grey-border);
+    background-image: url(/images/kpu-dot.svg);
+    background-color: white;
+    cursor: pointer;
+    &:hover {
+        border-color: var(--theme-red);
+    }
+}

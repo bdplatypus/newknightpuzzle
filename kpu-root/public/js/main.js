@@ -37,21 +37,55 @@ function navStats() {
 }
 
 function navPuzzle() {
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
+    let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
+
     document.getElementById("main").innerHTML = `
         <h2>Puzzle #${datedays}</h2>
         <div class="grid resize-content" id="grid"></div>
-        <p>14/27 moves</p>`;
-    let inner = "";
-    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
+        <p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button id="puzzle-reset">Reset</button></p>`;
+    
+    let grid = document.getElementById("grid");
     let squares = puzzle.squares.split("-");
     for (let i = 0; i < puzzle.width; i++) {
-        inner += "<div>"; // Without end tag
+        let row = document.createElement("div");
+        grid.appendChild(row);
         for (let j = 0; j < puzzle.width; j++) {
-            inner += squares[i][j] == "b" ? "<div class='square black'></div>" : squares[i][j] == "w" ? "<div class='square white'></div>" : squares[i][j] == "k" ? "<div class='square knight'></div>" :  "<div class='square finish'></div>"
+            let square = document.createElement("div");
+            square.className = squares[i][j] == "b" ? "square black" : squares[i][j] == "w" ? "square white" : squares[i][j] == "k" ? "square knight" : "square finish";
+            square.id = `square-${i}-${j}`;
+            row.appendChild(square);
+            square.addEventListener("click", function() {
+                clickGrid(j, i);
+            });
         }
-        inner += "</div>"; // End tag
     }
-    document.getElementById("grid").innerHTML = inner;
+    let i = 0;
+    let len = progress.length;
+    for (let square of progress) {
+        x = square[0];
+        y = square[1];
+        if (i < len-1) {
+            document.getElementById(`square-${y}-${x}`).className = "square dot";
+        } else {
+            document.getElementById(`square-${y}-${x}`).className = "square knight";
+        }
+        i++;
+    }
+    document.getElementById("puzzle-reset").addEventListener("click", function() {
+        resetPuzzleProgress();
+        navPuzzle();
+    });
+    // Button to reset progress as well...
+}
+
+// Update puzzle content
+function clickGrid(x, y) {
+    let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
+    // Change localstorage then update screen with navPuzzle()
+    progress.push([x, y]);
+    window.localStorage.setItem("kpu-progress", JSON.stringify(progress));
+    navPuzzle(); // Update puzzle
 }
 
 // Update header tabs
@@ -68,6 +102,34 @@ function navLinks(elemId) {
     } else {
         document.getElementById("header-a-stats").style.border = "var(--no-border)";
     }
+}
+
+// Fetching daily puzzle
+function getPuzzle() {
+    // Fetch new puzzles and reset daily progress.
+    fetch("/puzzles", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ // Fetch auto-converts string to JSON.
+            puzzlenumber: datedays,
+            puzzletype: "daily",
+        }),
+    })
+    .then(response => response.json())
+    .then(response => {
+        window.localStorage.setItem("kpu-puzzle", JSON.stringify(response));
+    })
+    .catch(error => {
+        console.error("Error fetching puzzle: ", error);
+    })
+}
+
+// Reset localstorage daily progress
+function resetPuzzleProgress() {
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
+    window.localStorage.setItem("kpu-progress", JSON.stringify([puzzle.start]));
 }
 
 // Header tab event listeners
@@ -94,27 +156,24 @@ document.querySelectorAll(".header>nav>a").forEach((a) => {
 document.getElementById("header-a-stats").addEventListener("click", function () {
     navLinks("header-a-stats");
     navStats();
-})
+});
 
+
+// Navigate home on reload
 navLinks("header-a-home");
 navHome();
-const datedays = 251;
 
-fetch("/puzzles", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ // Fetch auto-converts string to JSON.
-        puzzlenumber: datedays,
-        puzzletype: "daily",
-    }),
-})
-.then(response => response.json())
-.then(response => {
-    // Load puzzle into local storage for later
-    window.localStorage.setItem("kpu-puzzle", JSON.stringify(response));
-})
-.catch(error => {
-    console.error("Error fetching puzzle: ", error);
-})
+// Get date for puzzle fetch
+const datedays = Math.floor(new Date().getTime()/86400000)-19955;
+console.log(datedays);
+
+// If the user does not have kpu-client-date (first time) OR the date is different
+if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays) {
+    // Fetch new puzzle
+    getPuzzle();
+    // Reset daily progress
+    resetPuzzleProgress();
+}
+
+// Update the date
+window.localStorage.setItem("kpu-client-date", `${datedays}`);

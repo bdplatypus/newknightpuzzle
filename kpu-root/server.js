@@ -1,8 +1,9 @@
 // Puzzle generating algorithm
 function puzzleGenerate(width, randomKey, moves) {
     return {
-        squares: "bwwwwwwb-wwwwwwww-wwwkwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb",
+        squares: "bwwwwwwb-wwwwwwww-wwwwwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb",
         solution: [],
+        start: [2, 3],
     }
 }
 
@@ -62,14 +63,20 @@ app.post("/puzzles", (req, res) => {
 
     const reqbody = req.body; // Fetch auto-converts string to JSON.
     if (reqbody.puzzletype == "grandmaster") {
+        let puzzle = puzzleGenerate(12, 7.9783908, 15);
         res.status(200).json({
             width: 12,
-            squares: puzzleGenerate(12, 7.9783908, 15).squares,
+            squares: puzzle.squares,
+            start: puzzle.start,
+            solution: puzzle.solution,
         })
     } else {
+        let puzzle = puzzleGenerate(8, 7.9783908, 15);
         res.status(200).json({
             width: 8,
-            squares: puzzleGenerate(8, 7.9783908, 15).squares,
+            squares: puzzle.squares,
+            start: puzzle.start,
+            solution: puzzle.solution,
         })
     }
     
