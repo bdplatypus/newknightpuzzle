@@ -1,3 +1,31 @@
+function closeAlertBox() {
+    let box = document.querySelector(".alert-box");
+    let background = document.querySelector(".alert-box-background");
+    box.style.display = "none";
+    background.style.display = "none";
+    box.innerHTML = "";
+}
+
+function alertBox(title, message, buttons=[["OK", function() {null}]]) {
+    let box = document.querySelector(".alert-box");
+    let background = document.querySelector(".alert-box-background");
+    box.style.display = "block";
+    background.style.display = "block";
+    box.innerHTML = `
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <div class="division-h"></div>
+    `
+    let divisionH = document.querySelector(".division-h");
+    for (let button of buttons) {
+        let buttonElement = document.createElement("button");
+        buttonElement.innerText = button[0];
+        buttonElement.addEventListener("click", button[1]);
+        buttonElement.addEventListener("click", closeAlertBox);
+        divisionH.appendChild(buttonElement);
+    }
+}
+
 
 // Update page content on different tabs
 function navHome() {
@@ -37,9 +65,17 @@ function navStats() {
 }
 
 function navPuzzle() {
+    // Check for cache gaps
+    if (!window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
+        alertBox(
+            "Error",
+            "Oops, your puzzle suddenly disappeared from the browser's memory. Try reloading the page.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
-
+    
     document.getElementById("main").innerHTML = `
         <h2>Puzzle #${datedays}</h2>
         <div class="grid resize-content" id="grid"></div>
@@ -73,15 +109,54 @@ function navPuzzle() {
         i++;
     }
     document.getElementById("puzzle-reset").addEventListener("click", function() {
-        resetPuzzleProgress();
-        navPuzzle();
+        alertBox("Reset", "Are you sure you want to reset your puzzle progress?", [["Cancel", function() {null}], ["OK", function() {
+            resetPuzzleProgress();
+            navPuzzle();
+        }]])
     });
-    // Button to reset progress as well...
+}
+
+function moveKnightOK(dx, dy) {
+    return [
+        [1, 2],
+        [2, 1],
+        [2, -1],
+        [1, -2],
+        [-1, -2],
+        [-2, -1],
+        [-2, 1],
+        [-1, 2]
+    ].some((item) => item[0] == dx && item[1] == dy);
 }
 
 // Update puzzle content
 function clickGrid(x, y) {
+    // Check for cache gaps
+    if (!window.localStorage.getItem("kpu-progress") || !window.localStorage.getItem("kpu-puzzle")) {
+        alertBox(
+            "Error",
+            "Oops, your puzzle suddenly disappeared from the browser's memory. Try reloading the page.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
+
+    // Validate move - allowed square type AND valid knight move
+    let currentPosition = progress[progress.length-1];
+    let dx = x-currentPosition[0];
+    let dy = y-currentPosition[1];
+    let squares = puzzle.squares.split("-");
+    const allowedSquares = ["f", "w"];
+    let squareMovingTo = squares[y][x];
+    if (!moveKnightOK(dx, dy) || !allowedSquares.includes(squareMovingTo)) {
+        alertBox(
+            "Invalid Move",
+            "You can only move in an L-shape onto white squares until you reach the finish square.",
+            [["OK", function(){null}]]
+        )
+        return;
+    }
     // Change localstorage then update screen with navPuzzle()
     progress.push([x, y]);
     window.localStorage.setItem("kpu-progress", JSON.stringify(progress));
@@ -167,8 +242,8 @@ navHome();
 const datedays = Math.floor(new Date().getTime()/86400000)-19955;
 console.log(datedays);
 
-// If the user does not have kpu-client-date (first time) OR the date is different
-if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays) {
+// If the date is different OR the user doesn't have the puzzle, progress or client-date cached
+if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays || !window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
     // Fetch new puzzle
     getPuzzle();
     // Reset daily progress

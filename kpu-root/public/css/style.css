@@ -14,9 +14,10 @@ html, body {
     --invis-border: 2px solid transparent;
     --font-body: Poppins, Helvetica, sans-serif;
     --font-title: "Zilla Slab", Georgia, "Times New Roman", serif;
-    --text-color: black;
+    --text-color: #000000;
     --text-fade: #888888;
-    --background: white;
+    --background: #ffffff;
+    --background-through: #ffffff99;
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 300;
@@ -47,21 +48,23 @@ main {
     text-align: center;
 }
 
-main p {
+body p {
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 300;
     margin: 0 0 10px;
+    color: var(--text-color);
 }
 
-main h2 {
+body h2 {
     font-family: var(--font-title);
     font-size: 1.9rem;
     font-weight: 500;
     margin: 0 0 10px;
+    color: var(--text-color);
 }
 
-main button {
+body button {
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 500;
@@ -73,17 +76,28 @@ main button {
     border: none;
     cursor: pointer;
     margin: 0 0 10px;
+    color: #000000;
 }
 
-main img {
+body img {
     max-width: 100%;
     height: auto;
     margin: 0 0 10px;
 }
 
-main img.kpu-instructions {
+body img.kpu-instructions {
     width: 168px;
     height: 126px;
+}
+
+body .division-h { /* Horizontal division */
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+body .division-h>* {
+    width: 100%;
 }
 
 main .grid.fit-content {
@@ -182,4 +196,32 @@ main .grid.resize-content>*>.square {
     &:hover {
         border-color: var(--theme-red);
     }
+}
+
+.alert-box-background {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--background-through);
+    backdrop-filter: blur(5px);
+    z-index: 999;
+}
+
+.alert-box {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 400px;
+    max-width: calc(100% - 40px);
+    transform: translate(-50%, -50%);
+    border: var(--grey-border);
+    background-color: var(--background);
+    border-radius: 2px;
+    padding: 10px;
+    padding-bottom: 0; /* To cancel out margin-bottom of child elements. */
+    z-index: 1000;
 }
