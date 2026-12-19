@@ -2,7 +2,7 @@
 function puzzleGenerate(width, randomKey, moves) {
     return {
         squares: "bwwwwwwb-wwwwwwww-wwwwwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb",
-        solution: [[3, 1]],
+        solution: [[3, 1], [2, 2]],
         start: [2, 3],
         finish: [4, 5],
     }

@@ -44,7 +44,6 @@ function equalArray(a, b) {
     }
 }
 
-
 // Update page content on different tabs
 function navHome() {
     // Check for cache gaps
@@ -105,16 +104,36 @@ function navLearn() {
     })
 }
 
-function navArchive() {
-    document.getElementById("main").innerHTML = "";
-}
-
-function navGrandmaster() {
-    document.getElementById("main").innerHTML = "";
-}
-
 function navStats() {
-    document.getElementById("main").innerHTML = "";
+    if (!window.localStorage.getItem("kpu-stats")) {
+        alertBox(
+            "Error",
+            "We couldn't find your stats. Try reloading.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
+    let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+    document.getElementById("main").innerHTML = `
+    <h2>Your stats</h2>
+    <div class="division-h">
+        <div class="bold-box">
+            <h2>${stats.streak}</h2>
+            <p>Streak</p>
+        </div>
+        <div class="bold-box">
+            <h2>${stats.maxstreak}</h2>
+            <p>Max Streak</p>
+        </div>
+        <div class="bold-box">
+            <h2>${stats.perfectgames}</h2>
+            <p>Perfect Games</p>
+        </div>
+        <div class="bold-box">
+            <h2>${stats.totalgames}</h2>
+            <p>Total Games</p>
+        </div>
+    </div>
+    <p>Hello! You're on a streak of ${stats.streak}.</p>`;
 }
 
 function navPuzzle() {
@@ -149,12 +168,6 @@ function navPuzzle() {
                 case "w":
                     square.className = "white square";
                     break;
-                case "k": // Puzzles do not include this letter
-                    square.className = "knight player square";
-                    break;
-                case "q": // Puzzles do not include this letter
-                    square.className = "queen player square";
-                    break;
                 case "f":
                     square.className = "finish square";
                     break;
@@ -178,6 +191,15 @@ function navPuzzle() {
     }
     if (finished) {
         // Review mode
+
+        // Show solution first
+        for (let square of puzzle.solution) {
+            x = square[0];
+            y = square[1];
+            document.getElementById(`square-${y}-${x}`).className = "square corrected";
+        }
+
+        // Now show player's moves
         let i = 0;
         let len = progress.length;
         for (let square of progress) {
@@ -221,6 +243,174 @@ function navPuzzle() {
             }]])
         });
     }
+}
+
+function navGrandmaster() {
+    // Check for cache gaps
+    if (!window.localStorage.getItem("kpu-puzzle-grand") || !window.localStorage.getItem("kpu-progress-grand")) {
+        alertBox(
+            "Error",
+            "Oops, your puzzle suddenly disappeared from the browser's memory. Try reloading the page.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
+    let progress = JSON.parse(window.localStorage.getItem("kpu-progress-grand"));
+    
+    // The rest of this function is just copied from navPuzzle(). Enjoy!
+    document.getElementById("main").innerHTML = `
+        <h2>Puzzle #${datedays}</h2>
+        <div class="grid resize-content" id="grid"></div>`;
+    
+    let grid = document.getElementById("grid");
+    let squares = puzzle.squares.split("-");
+    let finished = equalArray(progress[progress.length - 1], puzzle.finish);
+
+    // Initialise squares in grid
+    for (let i = 0; i < puzzle.width; i++) {
+        let row = document.createElement("div");
+        for (let j = 0; j < puzzle.width; j++) {
+            let square = document.createElement("div");
+            switch (squares[i][j]) {
+                case "b":
+                    square.className = "black square";
+                    break;
+                case "w":
+                    square.className = "white square";
+                    break;
+                case "f":
+                    square.className = "finish square";
+                    break;
+                default:
+                    square.className = "square";
+            }
+            square.id = `square-${i}-${j}`;
+            row.appendChild(square);
+
+            // Event listeners for click
+            if (!finished) {
+                square.addEventListener("click", function() {
+                    clickGrid(j, i);
+                });
+            }
+        }
+        grid.appendChild(row);
+    }
+    if (finished) {
+        grid.style.pointerEvents = "none";
+    }
+    if (finished) {
+        // Review mode
+
+        // Show solution first
+        for (let square of puzzle.solution) {
+            x = square[0];
+            y = square[1];
+            document.getElementById(`square-${y}-${x}`).className = "square corrected";
+        }
+
+        // Now show player's moves
+        let i = 0;
+        let len = progress.length;
+        for (let square of progress) {
+            x = square[0];
+            y = square[1];
+            if (i == 0) { // If the start square
+                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+            } else if (i == len-1) { // If the finish square
+                document.getElementById(`square-${y}-${x}`).className = "square finish";
+            } else if (puzzle.solution.some((item) => equalArray(item, square))) { // If a correct square
+                document.getElementById(`square-${y}-${x}`).className = "square correct";
+            } else {
+                document.getElementById(`square-${y}-${x}`).className = "square incorrect";
+            }
+            i++;
+        }
+    } else {
+        // Play mode
+        let i = 0;
+        let len = progress.length;
+        for (let square of progress) {
+            x = square[0];
+            y = square[1];
+            if (i < len-1) {
+                document.getElementById(`square-${y}-${x}`).className = "square dot";
+            } else {
+                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+            }
+            i++;
+        }
+
+        // Reset button
+        let bar = document.createElement("div");
+        bar.className = "division-h";
+        bar.innerHTML = `<p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button id="puzzle-reset">Reset</button></p>`;
+        document.getElementById("main").appendChild(bar);
+        document.getElementById("puzzle-reset").addEventListener("click", function() {
+            alertBox("Reset", "Are you sure you want to reset your puzzle progress?", [["Cancel", function() {null}], ["OK", function() {
+                resetPuzzleProgress();
+                navPuzzle();
+            }]])
+        });
+    }
+}
+
+function navArchive() {
+    document.getElementById("main").innerHTML = "";
+}
+
+// Stats/streak
+function updateStats(finished=false, perfectGame=false) {
+    if (!window.localStorage.getItem("kpu-stats")) {
+        alertBox(
+            "Error",
+            "We couldn't find your stats. Try reloading.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
+    let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+    
+    // Streak
+    if (finished) {
+        // Finished puzzle
+        stats.gamedates.push(datedays); // Add to list of completed puzzles
+
+        if (stats.streakdate == datedays) {
+        } else if (stats.streakdate == datedays-1) {
+            // Increase streak
+            stats.streak++;
+            stats.streakdate = datedays;
+        } else if (stats.streakfreeze && stats.streakdate == datedays-2) {
+            // Increase streak
+            stats.streak++;
+            stats.streakdate = datedays;
+            stats.streakfreeze = false;
+            stats.freezedates.push(datedays-1);
+        } else {
+            // Reset streak
+            stats.streak = 1;
+            stats.streakdate = datedays;
+        }
+        stats.maxstreak = stats.maxstreak<stats.streak ? stats.streak : stats.maxstreak;
+    } else {
+        // Unfinished puzzle
+        if (stats.streakdate == datedays) {
+        } else if (stats.streakdate == datedays-1) {
+        } else if (stats.streakfreeze && stats.streakdate == datedays-2) {
+        } else {
+            // Reset streak
+            stats.streak = 0;
+        }
+    }
+
+    // Total games
+    if (finished) {
+        stats.totalgames++;
+        if (perfectGame) {
+            stats.perfectgames++;
+        }
+    }
+    window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
 }
 
 function moveKnightOK(dx, dy) {
@@ -269,10 +459,13 @@ function clickGrid(x, y) {
     progress.push([x, y]);
     window.localStorage.setItem("kpu-progress", JSON.stringify(progress));
 
+    let perfectGame = progress.length == puzzle.solution.length;
+
     // Update screen
     if (squareMovingTo == "f") {
         navHome(); // Finished puzzle
         navLinks("header-a-home");
+        updateStats(finished=true, perfectGame);
     } else {
         navPuzzle(); // Update puzzle
     }
@@ -368,6 +561,50 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
 const datedays = Math.floor(new Date().getTime()/86400000)-19955;
 console.log(datedays);
 
+// If the puzzler has no stats
+if (!window.localStorage.getItem("kpu-stats")) {
+    window.localStorage.setItem("kpu-stats", JSON.stringify({
+        streak: 0,
+        streakdate: 0,
+        maxstreak: 0,
+        perfectgames: 0,
+        totalgames: 0,
+        gamedates: [],
+        streakfreeze: false,
+        freezedates: [],
+    }))
+}
+
+// Fill in any old or missing stats
+let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+if (!stats.streak) {
+    stats.streak = 0;
+} if (!stats.maxstreak) {
+    stats.maxstreak = 0;
+} if (!stats.streakdate) {
+    stats.streakdate = 0;
+} if (!stats.perfectgames) {
+    stats.perfectgames = 0;
+} if (!stats.totalgames) {
+    stats.totalgames = 0;
+} if (!stats.gamedates) {
+    // This stat is new!
+    // Fill in all the calendar dates of the user's streak
+    stats.gamedates = [datedays];
+    let dateCopy = datedays-1;
+    for (let i=0; i<stats.streak; i++) {
+        stats.gamedates.unshift(dateCopy);
+        dateCopy--;
+    }
+} if (!stats.streakfreeze) {
+    // This stat is new!
+    stats.streakfreeze = false;
+} if (!stats.freezedates) {
+    // This stat is new!
+    stats.freezedates = [];
+}
+window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
+
 // If the date is different OR the user doesn't have the puzzle, progress or client-date cached
 if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays || !window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
     // Fetch new puzzle, then reset daily progress, then navigate home
@@ -377,6 +614,9 @@ if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getIt
     navLinks("header-a-home");
     navHome();
 }
+
+// Update stats
+updateStats(finished=false);
 
 // Update the date
 window.localStorage.setItem("kpu-client-date", `${datedays}`);
