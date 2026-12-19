@@ -29,7 +29,6 @@ body {
     background-color: #ffffff;
     background-image: url(/images/kpu-background.svg);
     background-size: 256px;
-    transition: background-color 0.2s;
 }
 
 body:has(#header-a-home.selected) {
@@ -166,13 +165,17 @@ main .grid.resize-content>*>.square {
     border: var(--invis-border);
 }
 
-.square.knight {
+.square.player {
     background-color: var(--theme);
+    border: var(--invis-border);
+    pointer-events: none;
+}
+
+.square.player.knight {
     background-image: url(/images/kpu-knight-v4.svg);
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    border: var(--invis-border);
 }
 
 .square.finish {
@@ -196,6 +199,24 @@ main .grid.resize-content>*>.square {
     &:hover {
         border-color: var(--theme-red);
     }
+}
+
+.square.correct {
+    background-color: var(--theme);
+    border: var(--invis-border);
+    background-image: url(/images/kpu-tick.svg);
+    background-size: 60%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.square.incorrect {
+    background-color: var(--theme-red);
+    border: var(--invis-border);
+    background-image: url(/images/kpu-cross.svg);
+    background-size: 60%;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .alert-box-background {

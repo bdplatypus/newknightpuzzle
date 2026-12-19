@@ -2,8 +2,9 @@
 function puzzleGenerate(width, randomKey, moves) {
     return {
         squares: "bwwwwwwb-wwwwwwww-wwwwwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb",
-        solution: [],
+        solution: [[3, 1]],
         start: [2, 3],
+        finish: [4, 5],
     }
 }
 
@@ -68,7 +69,9 @@ app.post("/puzzles", (req, res) => {
             width: 12,
             squares: puzzle.squares,
             start: puzzle.start,
+            finish: puzzle.finish,
             solution: puzzle.solution,
+            variant: "knight-puzzle",
         })
     } else {
         let puzzle = puzzleGenerate(8, 7.9783908, 15);
@@ -76,7 +79,9 @@ app.post("/puzzles", (req, res) => {
             width: 8,
             squares: puzzle.squares,
             start: puzzle.start,
+            finish: puzzle.finish,
             solution: puzzle.solution,
+            variant: "knight-puzzle",
         })
     }
     
