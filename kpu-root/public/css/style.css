@@ -138,7 +138,6 @@ main .grid.fit-content>*>.square {
 main .grid.resize-content {
     width: 100%;
     aspect-ratio: 1;
-    max-width: calc(100% - 20px);
     display: flex;
     flex-direction: column;
     gap: 2px;

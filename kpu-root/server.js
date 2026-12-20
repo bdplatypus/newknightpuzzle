@@ -1,11 +1,186 @@
 // Puzzle generating algorithm
+class Grid {
+    constructor (size, newsq="b") {
+        // Create a blank grid of black squares
+        this.size = size;
+        this.grid = [];
+        for (let i=0; i<size; i++) {
+            let row = [];
+            for (let j=0; j<size; j++) {
+                row.push(newsq);
+            }
+            this.grid.push(row);
+        }
+    }
+    coded() {
+        let txt = "";
+        for (let i=0; i<this.size; i++) {
+            if (i != 0) {txt += "-"}
+            for (let j=0; j<this.size; j++) {
+                txt += this.grid[i][j];
+            }
+        }
+        return txt;
+    }
+    setSquare(x, y, newsq) {
+        this.grid[y][x] = newsq;
+    }
+    getSquare(x, y) {
+        return this.grid[y][x];
+    }
+}
+
+// Helper functions
+function random(n, prev) {
+    let next = 4*prev*(1-prev); // Von Neumann's chaotic pseudorandom generator
+    let result = Math.floor(prev*n);
+    return [result, next];
+}
+
+function equalArray(a, b) {
+    if (typeof a == "object") {
+        if (a.length != b.length) {
+            return false;
+        }
+        for (let i=0; i<a.length; i++) {
+            let ai = a[i]; let bi = b[i];
+            if (!equalArray(ai, bi)) {
+                return false;
+            }
+        }
+        return true;
+    } else {
+        return a == b;
+    }
+}
+
+function knightMoves(x, y) {
+    return [
+        [x+2, y+1],
+        [x+1, y+2],
+        [x-1, y+2],
+        [x-2, y+1], // Valid knight move coords from [x, y]
+        [x-2, y-1], // There's a similar function in main.js for
+        [x-1, y-2], // checking a move is valid
+        [x+1, y-2],
+        [x+2, y-1],
+    ]
+}
+
+function onBoard(x, y, width) {
+    return (x>=0 && y>=0 && x<width && y<width);
+}
+
+// Recursive route making (tail recursion)
+function route(x, y, width, movesleft, randomKey, movesalready=[]) {
+    // Set the start position as a previous move to avoid going back to it
+    if (movesalready.length == 0) {
+        movesalready = [[x, y]];
+    }
+    console.log(movesalready);
+
+    // Generate possible moves from position
+    let possibleMoves = knightMoves(x, y);
+
+    // If the route making has finished successfully (base case)
+    if (movesleft <= 0) {
+        return [movesalready, true];
+    }
+
+    // Moves must not go off the board
+    possibleMoves = possibleMoves.filter((move) => onBoard(move[0], move[1], width));
+
+    // Moves must certainly not go backwards
+    // Only use move if there are no previous moves equal to it
+    possibleMoves = possibleMoves.filter((move) => !movesalready.some((alreadymove) => equalArray(alreadymove, move)));
+
+    // Moves must not be a move away from any previous squares
+    possibleMoves = possibleMoves.filter((move) => {
+        // Go through all previous moves
+        for (let i=0; i<movesalready.length-1; i++) {
+            // The -1 is there because the immediately previous move should be ignored
+            let [alreadyx, alreadyy] = movesalready[i];
+            // If a previous move has some branch move that goes to the currently considered move
+            if (knightMoves(alreadyx, alreadyy).some((branchmove) => equalArray(branchmove, move))) {
+                // Remove that considered possible move
+                return false;
+            }
+        }
+        // No branch shortcuts detected, the current move is good to go!
+        return true;
+    })
+
+    // Loop through all possible moves (could have used filter)
+    let solutionfound = [];
+    let issolutionfound = false;
+    for (let move of possibleMoves) {
+        // Append each possible move temporarily to movesalready
+        let [newx, newy] = move;
+        let newmovesalready = structuredClone(movesalready);
+        newmovesalready.push(move);
+
+        // See if the move works
+        let [solution, success] = route(newx, newy, width, movesleft-1, randomKey, newmovesalready);
+        let newsolution = structuredClone(solution);
+        // If it works, store the solution
+        if (success) {
+            newsolution.unshift([newx, newy]);
+            solutionfound = newsolution;
+            issolutionfound = true;
+            break; // This is important for efficiency - stop looking for other good solutions
+        }
+    }
+    if (issolutionfound) {
+        return [solutionfound, true];
+    } else {
+        return [[], false];
+    }
+}
+
+// Main puzzle generating call
 function puzzleGenerate(width, randomKey, moves) {
+    let newRandomKey = randomKey;
+
+    // Start with grid of filled squares
+    let squares = new Grid(width);
+
+    // Choose random start position
+    let x, y;
+    [x, newRandomKey] = random(width, newRandomKey);
+    [y, newRandomKey] = random(width, newRandomKey);
+
+    // Recursively choose route
+    let [solution, success] = route(x, y, width, moves, newRandomKey);
+
+    // Put white squares on the grid
+    for (let coord of solution) {
+        let [cx, cy] = coord;
+        squares.setSquare(cx, cy, "w");
+    }
+
     return {
-        squares: "bwwwwwwb-wwwwwwww-wwwwwwww-wwwbbwww-wwwbbwww-wwwwfwww-wwwwwwww-bwwwwwwb",
+        squares: squares.coded(),
+        solution: solution,
+        start: solution[0],
+        finish: solution[solution.length-1],
+    }
+}
+// End of puzzle generating algorithm
+
+// Database of puzzles
+const customPuzzles = {
+    /*852: {
+        width: 8,
+        squares: new Grid(8, "w").coded(),
         solution: [[3, 1], [2, 2]],
         start: [2, 3],
         finish: [4, 5],
-    }
+        variant: "queen-puzzle",
+    }*/
+}
+// Database of puzzles
+const customGrandmasters = {
+    
 }
 
 // Use required libraries
@@ -64,7 +239,19 @@ app.post("/puzzles", (req, res) => {
 
     const reqbody = req.body; // Fetch auto-converts string to JSON.
     if (reqbody.puzzletype == "grandmaster") {
-        let puzzle = puzzleGenerate(12, 7.9783908, 15);
+        if (reqbody.puzzlenumber in customGrandmasters) {
+            let customPuzzle = customGrandmasters[reqbody.puzzlenumber];
+            res.status(200).json({
+                width: customPuzzle.width,
+                squares: customPuzzle.squares,
+                start: customPuzzle.start,
+                finish: customPuzzle.finish,
+                solution: customPuzzle.solution,
+                variant: customPuzzle.variant,
+            })
+            return;
+        }
+        let puzzle = puzzleGenerate(12, 0.79783908, 15);
         res.status(200).json({
             width: 12,
             squares: puzzle.squares,
@@ -74,7 +261,19 @@ app.post("/puzzles", (req, res) => {
             variant: "knight-puzzle",
         })
     } else {
-        let puzzle = puzzleGenerate(8, 7.9783908, 15);
+        if (reqbody.puzzlenumber in customPuzzles) {
+            let customPuzzle = customPuzzles[reqbody.puzzlenumber];
+            res.status(200).json({
+                width: customPuzzle.width,
+                squares: customPuzzle.squares,
+                start: customPuzzle.start,
+                finish: customPuzzle.finish,
+                solution: customPuzzle.solution,
+                variant: customPuzzle.variant,
+            })
+            return;
+        }
+        let puzzle = puzzleGenerate(8, 0.79783908, 15);
         res.status(200).json({
             width: 8,
             squares: puzzle.squares,
@@ -84,7 +283,6 @@ app.post("/puzzles", (req, res) => {
             variant: "knight-puzzle",
         })
     }
-    
 })
 
 app.use((req, res) => {

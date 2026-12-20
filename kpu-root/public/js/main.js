@@ -259,7 +259,7 @@ function navGrandmaster() {
     
     // The rest of this function is just copied from navPuzzle(). Enjoy!
     document.getElementById("main").innerHTML = `
-        <h2>Puzzle #${datedays}</h2>
+        <h2>Grandmaster #${datedays}</h2>
         <div class="grid resize-content" id="grid"></div>`;
     
     let grid = document.getElementById("grid");
@@ -348,8 +348,8 @@ function navGrandmaster() {
         document.getElementById("main").appendChild(bar);
         document.getElementById("puzzle-reset").addEventListener("click", function() {
             alertBox("Reset", "Are you sure you want to reset your puzzle progress?", [["Cancel", function() {null}], ["OK", function() {
-                resetPuzzleProgress();
-                navPuzzle();
+                resetGrandmasterProgress();
+                navGrandmaster();
             }]])
         });
     }
@@ -518,7 +518,7 @@ function clickGridGrandmaster(x, y) {
 
     // Change localstorage
     progress.push([x, y]);
-    window.localStorage.setItem("kpu-progress", JSON.stringify(progress));
+    window.localStorage.setItem("kpu-progress-grand", JSON.stringify(progress));
 
     let perfectGame = progress.length == puzzle.solution.length;
 
@@ -532,7 +532,7 @@ function clickGridGrandmaster(x, y) {
         stats.streakfreeze = true;
         window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
     } else {
-        navPuzzle(); // Update puzzle
+        navGrandmaster(); // Update grandmaster puzzle - this line was changed
     }
 }
 
@@ -554,10 +554,6 @@ function navLinks(elemId) {
 
 // Fetching daily puzzle
 function getPuzzle(resetDailyProgress=false, navigateHome=false) {
-    if (navigateHome) {
-        navLinks("header-a-home");
-        navHome();
-    }
     // Fetch new puzzles and reset daily progress.
     fetch("/puzzles", {
         method: "POST",
@@ -574,8 +570,42 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
         window.localStorage.setItem("kpu-puzzle", JSON.stringify(response));
     })
     .then(response => {
+        fetch("/puzzles", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ // Fetch auto-converts string to JSON.
+                puzzlenumber: datedays,
+                puzzletype: "grandmaster",
+            }),
+        })
+        .then(response => response.json())
+        .then(response => {
+            window.localStorage.setItem("kpu-puzzle-grand", JSON.stringify(response));
+        })
+        .catch(error => {
+            console.error("Error fetching grandmaster puzzle: ", error);
+            alertBox(
+                "Error",
+                "There was an error getting the grandmaster puzzle from the server.",
+                [["Try again", function(){getPuzzle(true, true)}]]
+            )
+        })
+    })
+    .then(response => {
         if (resetDailyProgress) {
             resetPuzzleProgress();
+            resetGrandmasterProgress();
+            // This also initialises the puzzle progress in the local storage
+            // This needs to happen before the home page is updated
+        }
+    })
+    .then(response => {
+        // Update home page
+        if (navigateHome) {
+            navLinks("header-a-home");
+            navHome();
         }
     })
     .catch(error => {
@@ -592,6 +622,10 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
 function resetPuzzleProgress() {
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
     window.localStorage.setItem("kpu-progress", JSON.stringify([puzzle.start]));
+}
+function resetGrandmasterProgress() {
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
+    window.localStorage.setItem("kpu-progress-grand", JSON.stringify([puzzle.start]));
 }
 
 // Header tab event listeners
