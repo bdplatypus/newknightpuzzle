@@ -290,7 +290,7 @@ function navGrandmaster() {
             // Event listeners for click
             if (!finished) {
                 square.addEventListener("click", function() {
-                    clickGrid(j, i);
+                    clickGridGrandmaster(j, i); // This line was changed to a new function call
                 });
             }
         }
@@ -426,6 +426,11 @@ function moveKnightOK(dx, dy) {
     ].some((item) => equalArray(item, [dx, dy]));
 }
 
+function moveQueenOK(dx, dy) {
+    const origin00 = [0, 0];
+    return (dx==0 || dy==0 || dx==dy || dx==-dy) && !equalArray([dx, dy], origin00);
+}
+
 // Update puzzle content
 function clickGrid(x, y) {
     // Check for cache gaps
@@ -446,7 +451,13 @@ function clickGrid(x, y) {
     let squares = puzzle.squares.split("-");
     const allowedSquares = ["f", "w"];
     let squareMovingTo = squares[y][x];
-    if (!moveKnightOK(dx, dy) || !allowedSquares.includes(squareMovingTo)) {
+    let valid = true;
+    if (puzzle.variant == "knight-puzzle") {
+        valid = moveKnightOK(dx, dy) && allowedSquares.includes(squareMovingTo)
+    } else if (puzzle.variant == "queen-puzzle") {
+        valid = moveQueenOK(dx, dy) && allowedSquares.includes(squareMovingTo)
+    }
+    if (!valid) {
         alertBox(
             "Invalid Move",
             "You can only move in an L-shape onto white squares until you reach the finish square.",
@@ -471,6 +482,60 @@ function clickGrid(x, y) {
     }
 }
 
+function clickGridGrandmaster(x, y) {
+    // Check for cache gaps
+    if (!window.localStorage.getItem("kpu-progress-grand") || !window.localStorage.getItem("kpu-puzzle-grand")) {
+        alertBox(
+            "Error",
+            "Oops, your puzzle suddenly disappeared from the browser's memory. Try reloading the page.",
+            [["Reload", function(){window.location.reload()}]]
+        )
+    }
+    let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
+    let progress = JSON.parse(window.localStorage.getItem("kpu-progress-grand"));
+
+    // Validate move - allowed square type AND valid knight move
+    let currentPosition = progress[progress.length-1];
+    let dx = x-currentPosition[0];
+    let dy = y-currentPosition[1];
+    let squares = puzzle.squares.split("-");
+    const allowedSquares = ["f", "w"];
+    let squareMovingTo = squares[y][x];
+    let valid = true;
+    if (puzzle.variant == "knight-puzzle") {
+        valid = moveKnightOK(dx, dy) && allowedSquares.includes(squareMovingTo)
+    } else if (puzzle.variant == "queen-puzzle") {
+        valid = moveQueenOK(dx, dy) && allowedSquares.includes(squareMovingTo)
+    }
+    if (!valid) {
+        alertBox(
+            "Invalid Move",
+            "You can only move in an L-shape onto white squares until you reach the finish square.",
+            [["OK", function(){null}]]
+        )
+        return;
+    }
+
+    // Change localstorage
+    progress.push([x, y]);
+    window.localStorage.setItem("kpu-progress", JSON.stringify(progress));
+
+    let perfectGame = progress.length == puzzle.solution.length;
+
+    // Update screen
+    if (squareMovingTo == "f") {
+        navHome(); // Finished puzzle
+        navLinks("header-a-home");
+
+        // Give a streak freeze
+        let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+        stats.streakfreeze = true;
+        window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
+    } else {
+        navPuzzle(); // Update puzzle
+    }
+}
+
 // Update header tabs
 function navLinks(elemId) {
     document.querySelectorAll(".header>nav>a").forEach((e) => {
@@ -489,6 +554,10 @@ function navLinks(elemId) {
 
 // Fetching daily puzzle
 function getPuzzle(resetDailyProgress=false, navigateHome=false) {
+    if (navigateHome) {
+        navLinks("header-a-home");
+        navHome();
+    }
     // Fetch new puzzles and reset daily progress.
     fetch("/puzzles", {
         method: "POST",
@@ -507,12 +576,6 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
     .then(response => {
         if (resetDailyProgress) {
             resetPuzzleProgress();
-        }
-    })
-    .then(response => {
-        if (navigateHome) {
-            navLinks("header-a-home");
-            navHome();
         }
     })
     .catch(error => {
@@ -607,7 +670,7 @@ window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
 
 // If the date is different OR the user doesn't have the puzzle, progress or client-date cached
 if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays || !window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
-    // Fetch new puzzle, then reset daily progress, then navigate home
+    // Navigate home, then fetch new puzzle, then reset daily progress.
     getPuzzle(true, true);
 } else {
     // Navigate home
