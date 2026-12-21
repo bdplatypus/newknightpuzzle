@@ -289,48 +289,86 @@ function navStats() {
     })
 }
 
+function navArchiveSpecific(puzzlenumber) {
+    document.getElementById("main").innerHTML = `
+    <h2>Puzzle #${puzzlenumber}</h2>
+    <p>The Archive will be finished soon.</p>`;
+}
+
 function navArchive(expand=false) {
     document.getElementById("main").innerHTML = `
-    <h2>Previous Knight Puzzles</h2>
-    <div id="puzzles"></div>`;
+    <h2>Puzzle archive</h2>
+    <div id="puzzles" class="section"></div>`;
     let date = Number(window.localStorage.getItem("kpu-client-date"));
     let puzzles = document.getElementById("puzzles");
     let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
     let currentRow = document.createElement("div");
     const weekConstant = 1;
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let weekUsed = true;
+    let currentMonth = [0, 1970];
+    let dayOfWeek;
     for (let i=0; i<date; i++) {
         let n = i+1;
-        let dayOfWeek = (n+weekConstant)%7;
+        dayOfWeek = (n+weekConstant)%7;
 
         let boldCircle = document.createElement("div");
-        boldCircle.className = stats.gamedates.includes(n) ? "bold-circle done" : stats.freezedates.includes(n) ? "bold-circle freeze" : "bold-circle empty";
+        boldCircle.className = 
+            stats.gamedates.includes(n) ? "bold-circle done" :
+            stats.freezedates.includes(n) ? "bold-circle freeze" :
+            "bold-circle empty";
         if (!boldCircle.classList.contains("empty")) {
             // Not empty
             weekUsed = true;
         }
+        boldCircle.style.cursor = "pointer";
+        boldCircle.addEventListener("click", function() {
+            navArchiveSpecific(n);
+        })
         
-        let nDate = new Date((n+19955)*86400000+1);
-        boldCircle.innerText = `${nDate.getDate()}/${nDate.getMonth()+1}`;
+        let nDate = new Date((n+19955)*86400000);
+        boldCircle.innerHTML = `${nDate.getDate()}`;
         if (dayOfWeek == 0) {
+
+            // If it's a Monday, start a new row
             currentRow.className = "division-h";
             if (weekUsed || expand) {
+                // If a week is used
+                let newMonth = [nDate.getMonth(), nDate.getFullYear()]; // Month (and year)
+                if (!equalArray(currentMonth, newMonth)) {
+                    // If there's a new month, put a heading up for the month.
+                    currentMonth = newMonth;
+                    let heading = document.createElement("h2");
+                    heading.innerText = `${monthNames[newMonth[0]]} ${newMonth[1]}`;
+                    puzzles.appendChild(heading);
+                }
+
+                // Show the row
                 puzzles.appendChild(currentRow);
-            } else if (puzzles.lastElementChild.className != "breaker") {
-                // If week not used, add a message underneath
-                let breaker = document.createElement("p");
-                breaker.className = "breaker";
-                breaker.innerText = "More puzzles...";
-                breaker.innerHTML += `<button class="show-more">Show more</button>`;
-                puzzles.appendChild(breaker);
+            } else if (puzzles.lastElementChild.tagName != "HR") {
+                // If week not used, add a button underneath (no duplicates)
+                let p = document.createElement("p"); let hr1 = document.createElement("hr"); let hr2 = document.createElement("hr");
+
+                p.innerHTML = `Skipped puzzles. <button class="inline show-more">Show more</button>`;
+
+                puzzles.appendChild(hr1);puzzles.appendChild(p);puzzles.appendChild(hr2);
             }
             currentRow = document.createElement("div");
             weekUsed = false;
         }
         currentRow.appendChild(boldCircle);
     }
+
+    // Final row
+    for (let i=dayOfWeek+1; i<7; i++) {
+        let boldCircle = document.createElement("div");
+        boldCircle.className = "bold-circle empty";
+        currentRow.appendChild(boldCircle);
+    }
     currentRow.className = "division-h";
     puzzles.appendChild(currentRow); // Final row
+
+    // Show more buttons
     document.querySelectorAll(".show-more").forEach((elem) => {
         elem.addEventListener("click", function () {
             navArchive(expand=true);
@@ -446,7 +484,7 @@ function navPuzzle() {
         // Reset button
         let bar = document.createElement("div");
         bar.className = "division-h";
-        bar.innerHTML = `<p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button id="puzzle-reset">Reset</button></p>`;
+        bar.innerHTML = `<p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button class="inline" id="puzzle-reset">Reset</button></p>`;
         document.getElementById("main").appendChild(bar);
         document.getElementById("puzzle-reset").addEventListener("click", function() {
             alertBox("Reset", "Are you sure you want to reset your puzzle progress?", [["Cancel", function() {null}], ["OK", function() {
@@ -575,7 +613,7 @@ function navGrandmaster() {
         // Reset button
         let bar = document.createElement("div");
         bar.className = "division-h";
-        bar.innerHTML = `<p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button id="puzzle-reset">Reset</button></p>`;
+        bar.innerHTML = `<p>${progress.length-1}/${puzzle.solution.length-1} moves &middot; <button class="inline" id="puzzle-reset">Reset</button></p>`;
         document.getElementById("main").appendChild(bar);
         document.getElementById("puzzle-reset").addEventListener("click", function() {
             alertBox("Reset", "Are you sure you want to reset your puzzle progress?", [["Cancel", function() {null}], ["OK", function() {
@@ -895,7 +933,7 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
 });
 
 // Get date for puzzle fetch
-const datedays = 858;//Math.floor(new Date().getTime()/86400000)-19955;
+const datedays = 854//Math.floor(new Date().getTime()/86400000)-19955;
 console.log(datedays);
 
 // If the puzzler has no stats

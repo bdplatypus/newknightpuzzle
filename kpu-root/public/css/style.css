@@ -68,6 +68,13 @@ main {
     text-align: center;
 }
 
+body hr {
+    height: 2px;
+    border: none;
+    background-color: var(--grey);
+    margin: 0 0 10px;
+}
+
 body p {
     font-family: var(--font-body);
     font-size: 1.0rem;
@@ -94,11 +101,12 @@ body h2 {
 }
 
 body button {
+    display: block;
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 500;
-    min-width: 180px;
-    max-width: 200px;
+    width: 200px;
+    min-width: 160px;
     padding: 15px;
     background-color: var(--theme);
     border-radius: 2px;
@@ -106,6 +114,16 @@ body button {
     cursor: pointer;
     margin: 0 0 10px;
     color: #000000;
+}
+
+body button.inline {
+    background-color: transparent !important;
+    display: inline !important;
+    border: var(--grey-border) !important;
+    padding: 0px 3px !important;
+    min-width: fit-content !important;
+    margin: 0 !important;
+    color: var(--text-color);
 }
 
 body .bold-box {
@@ -128,6 +146,10 @@ body .bold-box>small {
     color: #000000 !important;
 }
 
+body div.section {
+    width: 100%;
+}
+
 body .bold-circle {
     font-family: var(--font-body);
     font-size: 1.0rem;
@@ -138,6 +160,7 @@ body .bold-circle {
     border: none;
     margin: 0 0 10px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 }
