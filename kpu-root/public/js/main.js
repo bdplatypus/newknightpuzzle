@@ -44,6 +44,99 @@ function equalArray(a, b) {
     }
 }
 
+// Home page feedback
+const messages = {
+    "first-time": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Challenge your mind with The Knight Puzzle</h2>
+        <p>A daily puzzle game based on the chess knight.</p>
+        <button id="nav-home-learn">Get Started</button>`;
+        document.getElementById("nav-home-learn").addEventListener("click", function () {
+            navLearn();
+            navLinks("header-a-learn");
+        })
+    },
+    "came-back": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Hi puzzler</h2>
+        <p>Ready for today's challenge?</p>
+        <button id="nav-home-puzzle">Play</button>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+    },
+    "daily-in-progress": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Keep going</h2>
+        <p>You're nearly there with the daily puzzle.</p>
+        <button id="nav-home-puzzle">Continue</button>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+    },
+    "daily-done": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Congrats</h2>
+        <p>You completed the daily puzzle!</p>
+        <p>Try the Grandmaster puzzle to get a single-use Streak Freeze.</p>
+        <button id="nav-home-puzzle">Review puzzle</button>
+        <button id="nav-home-grandmaster">Grandmaster</button>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+        document.getElementById("nav-home-grandmaster").addEventListener("click", function () {
+            navGrandmaster();
+            navLinks("header-a-grandmaster");
+        })
+    },
+    "grandmaster-in-progress": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Congrats</h2>
+        <p>You completed the daily puzzle!</p>
+        <p>Keep trying the Grandmaster for a streak freeze.</p>
+        <button id="nav-home-puzzle">Review puzzle</button>
+        <button id="nav-home-grandmaster">Grandmaster</button>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+        document.getElementById("nav-home-grandmaster").addEventListener("click", function () {
+            navGrandmaster();
+            navLinks("header-a-grandmaster");
+        })
+    },
+    "grandmaster-done": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Congrats</h2>
+        <p>You completed the grandmaster puzzle!</p>
+        <p>You now have a streak freeze.</p>
+        <button id="nav-home-grandmaster">Review grandmaster</button>
+        <button id="nav-home-stats">View stats</button>`;
+        document.getElementById("nav-home-grandmaster").addEventListener("click", function () {
+            navGrandmaster();
+            navLinks("header-a-grandmaster");
+        })
+        document.getElementById("nav-home-stats").addEventListener("click", function () {
+            navStats();
+            navLinks("header-a-stats");
+        })
+    },
+    "christmas": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Merry Christmas</h2>
+        <p>Today's puzzle is slightly different. In fact, it's not a knight puzzle at all...</p>
+        <button id="nav-home-puzzle">Play</button>
+        <small>If this is your first time, don't panic! The instructions are on the "learn" tab.</small>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+    },
+}
+
 // Update page content on different tabs
 function navHome() {
     // Check for cache gaps
@@ -56,25 +149,34 @@ function navHome() {
     }
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
+    let grandPuzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
+    let grandProgress = JSON.parse(window.localStorage.getItem("kpu-progress-grand"));
+    let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+    let date = JSON.parse(window.localStorage.getItem("kpu-client-date"));
+
     let finished = equalArray(progress[progress.length - 1], puzzle.finish);
-    if (!finished) {
-        document.getElementById("main").innerHTML = `
-        <h2>Challenge your mind with The Knight Puzzle</h2>
-        <p>A daily puzzle game based on the chess knight.</p>
-        <button id="nav-home-learn">Get Started</button>`;
-        document.getElementById("nav-home-learn").addEventListener("click", function () {
-            navLearn();
-            navLinks("header-a-learn");
-        })
+    let started = progress.length > 1;
+    let grandFinished = equalArray(grandProgress[grandProgress.length - 1], grandPuzzle.finish);
+    let grandStarted = grandProgress.length > 1;
+    let firstTime = stats.totalgames == 0;
+    let christmas = date == 857;
+
+    if (!started) {
+        if (christmas) {
+            messages["christmas"]();
+        } else if (firstTime) {
+            messages["first-time"]();
+        } else {
+            messages["came-back"]();
+        }
+    } else if (!finished) {
+        messages["daily-in-progress"]();
+    } else if (!grandStarted) {
+        messages["daily-done"]();
+    } else if (!grandFinished) {
+        messages["grandmaster-in-progress"]();
     } else {
-        document.getElementById("main").innerHTML = `
-        <h2>Congrats</h2>
-        <p>You completed today's puzzle!</p>
-        <button id="nav-home-puzzle">Review Puzzle</button>`;
-        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
-            navPuzzle();
-            navLinks("header-a-puzzle");
-        })
+        messages["grandmaster-done"]();
     }
     
 }
@@ -138,6 +240,7 @@ function navStats() {
     </div>
     <h2>This week</h2>
     <div id="week-view" class="division-h"></div>
+    <p id="streak-freeze"></p>
 
     <h2>Settings</h2>
     <label class="setting">
@@ -148,7 +251,9 @@ function navStats() {
         <p>Dark Mode</p>
     </label>
     <p>Hints are coming soon.</p>
-    
+    <h2>Privacy</h2>
+    <p>KnightPuzzle uses anonymous cookies to remember your game progress and count how many daily puzzles are completed each day.</p>
+    <p>If you'd rather not have these cookies, you can delete them and exit KnightPuzzle <a href="/privacy">here</a>.</p>
     `;
 
     // Update week view
@@ -171,6 +276,9 @@ function navStats() {
         dayView.innerText = dayLabels[i];
         weekView.appendChild(dayView);
     }
+    document.getElementById("streak-freeze").innerText = stats.streakfreeze? 
+        "You have 1/1 streak freezes." :
+        "You have 0/1 streak freezes."
 
     // Update settings
     document.getElementById("set-dm").addEventListener("change", function() {
