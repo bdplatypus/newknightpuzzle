@@ -289,6 +289,55 @@ function navStats() {
     })
 }
 
+function navArchive(expand=false) {
+    document.getElementById("main").innerHTML = `
+    <h2>Previous Knight Puzzles</h2>
+    <div id="puzzles"></div>`;
+    let date = Number(window.localStorage.getItem("kpu-client-date"));
+    let puzzles = document.getElementById("puzzles");
+    let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+    let currentRow = document.createElement("div");
+    const weekConstant = 1;
+    let weekUsed = true;
+    for (let i=0; i<date; i++) {
+        let n = i+1;
+        let dayOfWeek = (n+weekConstant)%7;
+
+        let boldCircle = document.createElement("div");
+        boldCircle.className = stats.gamedates.includes(n) ? "bold-circle done" : stats.freezedates.includes(n) ? "bold-circle freeze" : "bold-circle empty";
+        if (!boldCircle.classList.contains("empty")) {
+            // Not empty
+            weekUsed = true;
+        }
+        
+        let nDate = new Date((n+19955)*86400000+1);
+        boldCircle.innerText = `${nDate.getDate()}/${nDate.getMonth()+1}`;
+        if (dayOfWeek == 0) {
+            currentRow.className = "division-h";
+            if (weekUsed || expand) {
+                puzzles.appendChild(currentRow);
+            } else if (puzzles.lastElementChild.className != "breaker") {
+                // If week not used, add a message underneath
+                let breaker = document.createElement("p");
+                breaker.className = "breaker";
+                breaker.innerText = "More puzzles...";
+                breaker.innerHTML += `<button class="show-more">Show more</button>`;
+                puzzles.appendChild(breaker);
+            }
+            currentRow = document.createElement("div");
+            weekUsed = false;
+        }
+        currentRow.appendChild(boldCircle);
+    }
+    currentRow.className = "division-h";
+    puzzles.appendChild(currentRow); // Final row
+    document.querySelectorAll(".show-more").forEach((elem) => {
+        elem.addEventListener("click", function () {
+            navArchive(expand=true);
+        })
+    })
+}
+
 function navPuzzle() {
     // Check for cache gaps
     if (!window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
@@ -535,10 +584,6 @@ function navGrandmaster() {
             }]])
         });
     }
-}
-
-function navArchive() {
-    document.getElementById("main").innerHTML = "";
 }
 
 // Apply user's settings to the screen
@@ -850,7 +895,7 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
 });
 
 // Get date for puzzle fetch
-const datedays = 857;//Math.floor(new Date().getTime()/86400000)-19955;
+const datedays = 858;//Math.floor(new Date().getTime()/86400000)-19955;
 console.log(datedays);
 
 // If the puzzler has no stats

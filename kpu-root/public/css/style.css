@@ -6,6 +6,7 @@ html, body {
     margin: 0;
     padding: 0;
     height: 100%;
+    min-height: fit-content;
 }
 
 body {
@@ -306,6 +307,13 @@ body.dark .square.black {
 
 .square.player.knight {
     background-image: url(/images/kpu-knight-v4.svg);
+    background-size: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.square.player.queen {
+    background-image: url(/images/kpu-queen.svg);
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
