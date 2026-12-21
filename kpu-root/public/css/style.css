@@ -75,6 +75,15 @@ body p {
     color: var(--text-color);
 }
 
+body small {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 300;
+    margin: 0 0 5px;
+    line-height: 15px !important;
+    color: var(--text-color);
+}
+
 body h2 {
     font-family: var(--font-title);
     font-size: 1.9rem;
@@ -102,7 +111,7 @@ body .bold-box {
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 500;
-    width: 80px;
+    width: 70px;
     padding: 10px;
     padding-bottom: 0;
     background-color: var(--theme);
@@ -113,7 +122,8 @@ body .bold-box {
 }
 
 body .bold-box>p,
-body .bold-box>h2 {
+body .bold-box>h2,
+body .bold-box>small {
     color: #000000 !important;
 }
 
@@ -275,9 +285,17 @@ main .grid.resize-content>*>.square {
     }
 }
 
+body.dark .square.white {
+    border: var(--invis-border);
+}
+
 .square.black {
     background-color: black;
     border: var(--invis-border);
+}
+
+body.dark .square.black {
+    border: var(--grey-border);
 }
 
 .square.player {

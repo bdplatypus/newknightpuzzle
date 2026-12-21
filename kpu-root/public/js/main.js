@@ -121,19 +121,19 @@ function navStats() {
     <div class="division-h">
         <div class="bold-box">
             <h2>${stats.streak}</h2>
-            <p>Streak</p>
+            <small>Streak</small>
         </div>
         <div class="bold-box">
             <h2>${stats.maxstreak}</h2>
-            <p>Max Streak</p>
+            <small>Max Streak</small>
         </div>
         <div class="bold-box">
             <h2>${stats.perfectgames}</h2>
-            <p>Perfect Games</p>
+            <small>Perfect Games</small>
         </div>
         <div class="bold-box">
             <h2>${stats.totalgames}</h2>
-            <p>Total Games</p>
+            <small>Total Games</small>
         </div>
     </div>
     <h2>This week</h2>
@@ -146,13 +146,6 @@ function navStats() {
             <div class="checkbox-display"></div>
         </div>
         <p>Dark Mode</p>
-    </label>
-    <label class="setting">
-        <div class="checkbox">
-            <input id="set-rr" type="checkbox" ${""}>
-            <div class="checkbox-display"></div>
-        </div>
-        <p>Random Random</p>
     </label>
     <p>Hints are coming soon.</p>
     
@@ -316,6 +309,17 @@ function navGrandmaster() {
             [["Reload", function(){window.location.reload()}]]
         )
     }
+
+    // If player hasn't completed the daily puzzle first:
+    let dailypuzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
+    let dailyprogress = JSON.parse(window.localStorage.getItem("kpu-progress"));
+    if (!equalArray(dailypuzzle.finish, dailyprogress[dailyprogress.length-1])) {
+        document.getElementById("main").innerHTML = `
+        <h2>Grandmaster #${datedays}</h2>
+        <p>Complete the Daily puzzle to unlock the Grandmaster puzzle.</p>`;
+        return;
+    }
+
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress-grand"));
     
@@ -628,7 +632,7 @@ function navLinks(elemId) {
     if (elemId == "header-a-stats") {
         document.getElementById("header-a-stats").style.border = "var(--grey-border)";
     } else {
-        document.getElementById("header-a-stats").style.border = "var(--no-border)";
+        document.getElementById("header-a-stats").style.border = "var(--invis-border)";
     }
 }
 
