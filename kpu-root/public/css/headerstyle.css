@@ -24,6 +24,7 @@
         background-size: contain;
         height: 50px;
         width: calc(100% - 40px);
+        max-width: 225.5px; /* Specific to image ratio */
         margin: 0 0 20px;
     }
 
@@ -78,5 +79,16 @@
         background-image: url(/images/kpu-icon-streak.svg);
         border: var(--no-border);
         cursor: pointer;
+    }
+}
+
+body.dark .header {
+    & a.icon.streak {
+        background-blend-mode: difference;
+        background-color: white; /* Invert background image in dark mode */
+    }
+    & .title {
+        background-blend-mode: difference;
+        background-color: white; /* Invert background image in dark mode */
     }
 }

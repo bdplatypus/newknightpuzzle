@@ -113,6 +113,9 @@ function navStats() {
         )
     }
     let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
+    let date = Number(window.localStorage.getItem("kpu-client-date"));
+    let settings = JSON.parse(window.localStorage.getItem("kpu-settings"));
+
     document.getElementById("main").innerHTML = `
     <h2>Your stats</h2>
     <div class="division-h">
@@ -133,7 +136,56 @@ function navStats() {
             <p>Total Games</p>
         </div>
     </div>
-    <p>Hello! You're on a streak of ${stats.streak}.</p>`;
+    <h2>This week</h2>
+    <div id="week-view" class="division-h"></div>
+
+    <h2>Settings</h2>
+    <label class="setting">
+        <div class="checkbox">
+            <input id="set-dm" type="checkbox" ${settings.darkmode ? "checked" : ""}>
+            <div class="checkbox-display"></div>
+        </div>
+        <p>Dark Mode</p>
+    </label>
+    <label class="setting">
+        <div class="checkbox">
+            <input id="set-rr" type="checkbox" ${""}>
+            <div class="checkbox-display"></div>
+        </div>
+        <p>Random Random</p>
+    </label>
+    <p>Hints are coming soon.</p>
+    
+    `;
+
+    // Update week view
+    const weekConstant = 1; // Adjusts day of week for the remainder calculation
+    let dayOfWeek = (date+weekConstant)%7;
+    let weekStart = date-dayOfWeek; // Monday
+    let weekView = document.getElementById("week-view");
+    const dayLabels = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+    for (let i=0; i<7; i++) {
+        let dayView = document.createElement("div");
+        if (stats.gamedates.includes(weekStart+i)) {
+            dayView.className = "bold-circle done";
+        } else if (stats.freezedates.includes(weekStart+i)) {
+            dayView.className = "bold-circle freeze";
+        } else if (weekStart+i == date) {
+            dayView.className = "bold-circle red-empty";
+        } else {
+            dayView.className = "bold-circle empty";
+        }
+        dayView.innerText = dayLabels[i];
+        weekView.appendChild(dayView);
+    }
+
+    // Update settings
+    document.getElementById("set-dm").addEventListener("change", function() {
+        let settings = JSON.parse(window.localStorage.getItem("kpu-settings"));
+        settings.darkmode = !settings.darkmode;
+        window.localStorage.setItem("kpu-settings", JSON.stringify(settings));
+        applySettings();
+    })
 }
 
 function navPuzzle() {
@@ -202,6 +254,7 @@ function navPuzzle() {
         // Now show player's moves
         let i = 0;
         let len = progress.length;
+        let alreadyProgress = [];
         for (let square of progress) {
             x = square[0];
             y = square[1];
@@ -210,11 +263,20 @@ function navPuzzle() {
             } else if (i == len-1) { // If the finish square
                 document.getElementById(`square-${y}-${x}`).className = "square finish";
             } else if (puzzle.solution.some((item) => equalArray(item, square))) { // If a correct square
-                document.getElementById(`square-${y}-${x}`).className = "square correct";
+                if (equalArray(square, puzzle.start) || equalArray(square, puzzle.finish)) {
+                    // Don't touch the start or finish square
+                } else if (alreadyProgress.some((item) => equalArray(item, square))) {
+                    // If the player went back
+                    document.getElementById(`square-${y}-${x}`).className = "square amber";
+                } else {
+                    // Correct, didn't go back
+                    document.getElementById(`square-${y}-${x}`).className = "square correct";
+                }
             } else {
                 document.getElementById(`square-${y}-${x}`).className = "square incorrect";
             }
             i++;
+            alreadyProgress.push(square);
         }
     } else {
         // Play mode
@@ -311,6 +373,7 @@ function navGrandmaster() {
 
         // Now show player's moves
         let i = 0;
+        let alreadyProgress = [];
         let len = progress.length;
         for (let square of progress) {
             x = square[0];
@@ -320,11 +383,18 @@ function navGrandmaster() {
             } else if (i == len-1) { // If the finish square
                 document.getElementById(`square-${y}-${x}`).className = "square finish";
             } else if (puzzle.solution.some((item) => equalArray(item, square))) { // If a correct square
-                document.getElementById(`square-${y}-${x}`).className = "square correct";
+                if (alreadyProgress.some((item) => equalArray(item, square))) {
+                    // If the player went back
+                    document.getElementById(`square-${y}-${x}`).className = "square amber";
+                } else {
+                    // Correct, didn't go back
+                    document.getElementById(`square-${y}-${x}`).className = "square correct";
+                }
             } else {
                 document.getElementById(`square-${y}-${x}`).className = "square incorrect";
             }
             i++;
+            alreadyProgress.push(square);
         }
     } else {
         // Play mode
@@ -359,6 +429,16 @@ function navArchive() {
     document.getElementById("main").innerHTML = "";
 }
 
+// Apply user's settings to the screen
+function applySettings() {
+    let settings = JSON.parse(window.localStorage.getItem("kpu-settings"));
+    if (settings.darkmode) {
+        document.body.className = "dark";
+    } else {
+        document.body.className = "";
+    }
+}
+
 // Stats/streak
 function updateStats(finished=false, perfectGame=false) {
     if (!window.localStorage.getItem("kpu-stats")) {
@@ -369,34 +449,34 @@ function updateStats(finished=false, perfectGame=false) {
         )
     }
     let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
-    
+    const date = Number(window.localStorage.getItem("kpu-client-date"));
     // Streak
     if (finished) {
         // Finished puzzle
-        stats.gamedates.push(datedays); // Add to list of completed puzzles
+        stats.gamedates.push(date); // Add to list of completed puzzles
 
-        if (stats.streakdate == datedays) {
-        } else if (stats.streakdate == datedays-1) {
+        if (stats.streakdate == date) {
+        } else if (stats.streakdate == date-1) {
             // Increase streak
             stats.streak++;
-            stats.streakdate = datedays;
-        } else if (stats.streakfreeze && stats.streakdate == datedays-2) {
+            stats.streakdate = date;
+        } else if (stats.streakfreeze && stats.streakdate == date-2) {
             // Increase streak
             stats.streak++;
-            stats.streakdate = datedays;
+            stats.streakdate = date;
             stats.streakfreeze = false;
-            stats.freezedates.push(datedays-1);
+            stats.freezedates.push(date-1);
         } else {
             // Reset streak
             stats.streak = 1;
-            stats.streakdate = datedays;
+            stats.streakdate = date;
         }
         stats.maxstreak = stats.maxstreak<stats.streak ? stats.streak : stats.maxstreak;
     } else {
         // Unfinished puzzle
-        if (stats.streakdate == datedays) {
-        } else if (stats.streakdate == datedays-1) {
-        } else if (stats.streakfreeze && stats.streakdate == datedays-2) {
+        if (stats.streakdate == date) {
+        } else if (stats.streakdate == date-1) {
+        } else if (stats.streakfreeze && stats.streakdate == date-2) {
         } else {
             // Reset streak
             stats.streak = 0;
@@ -570,33 +650,8 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
         window.localStorage.setItem("kpu-puzzle", JSON.stringify(response));
     })
     .then(response => {
-        fetch("/puzzles", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ // Fetch auto-converts string to JSON.
-                puzzlenumber: datedays,
-                puzzletype: "grandmaster",
-            }),
-        })
-        .then(response => response.json())
-        .then(response => {
-            window.localStorage.setItem("kpu-puzzle-grand", JSON.stringify(response));
-        })
-        .catch(error => {
-            console.error("Error fetching grandmaster puzzle: ", error);
-            alertBox(
-                "Error",
-                "There was an error getting the grandmaster puzzle from the server.",
-                [["Try again", function(){getPuzzle(true, true)}]]
-            )
-        })
-    })
-    .then(response => {
         if (resetDailyProgress) {
             resetPuzzleProgress();
-            resetGrandmasterProgress();
             // This also initialises the puzzle progress in the local storage
             // This needs to happen before the home page is updated
         }
@@ -613,6 +668,34 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
         alertBox(
             "Error",
             "There was an error getting the puzzle from the server.",
+            [["Try again", function(){getPuzzle(true, true)}]]
+        )
+    })
+    fetch("/puzzles", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ // Fetch auto-converts string to JSON.
+            puzzlenumber: datedays,
+            puzzletype: "grandmaster",
+        }),
+    })
+    .then(response => response.json())
+    .then(response => {
+        window.localStorage.setItem("kpu-puzzle-grand", JSON.stringify(response));
+    })
+    .then(response => {
+        if (resetDailyProgress) {
+            resetGrandmasterProgress();
+            // This also initialises the grandmaster progress in the local storage
+        }
+    })
+    .catch(error => {
+        console.error("Error fetching grandmaster puzzle: ", error);
+        alertBox(
+            "Error",
+            "There was an error getting the grandmaster puzzle from the server.",
             [["Try again", function(){getPuzzle(true, true)}]]
         )
     })
@@ -655,7 +738,7 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
 });
 
 // Get date for puzzle fetch
-const datedays = Math.floor(new Date().getTime()/86400000)-19955;
+const datedays = 857;//Math.floor(new Date().getTime()/86400000)-19955;
 console.log(datedays);
 
 // If the puzzler has no stats
@@ -687,10 +770,10 @@ if (!stats.streak) {
 } if (!stats.gamedates) {
     // This stat is new!
     // Fill in all the calendar dates of the user's streak
-    stats.gamedates = [datedays];
+    stats.gamedates = [];
     let dateCopy = datedays-1;
     for (let i=0; i<stats.streak; i++) {
-        stats.gamedates.unshift(dateCopy);
+        stats.gamedates.push(dateCopy);
         dateCopy--;
     }
 } if (!stats.streakfreeze) {
@@ -702,8 +785,26 @@ if (!stats.streak) {
 }
 window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
 
+// If the puzzler has no settings
+if (!window.localStorage.getItem("kpu-settings")) {
+    window.localStorage.setItem("kpu-settings", JSON.stringify({
+        darkmode: false,
+    }))
+}
+
+// Apply settings
+applySettings();
+
 // If the date is different OR the user doesn't have the puzzle, progress or client-date cached
-if (!window.localStorage.getItem("kpu-client-date") || window.localStorage.getItem("kpu-client-date") != datedays || !window.localStorage.getItem("kpu-puzzle") || !window.localStorage.getItem("kpu-progress")) {
+if (
+    !window.localStorage.getItem("kpu-client-date") ||
+    window.localStorage.getItem("kpu-client-date") != datedays ||
+
+    !window.localStorage.getItem("kpu-puzzle") ||
+    !window.localStorage.getItem("kpu-puzzle-grand") ||
+    !window.localStorage.getItem("kpu-progress") ||
+    !window.localStorage.getItem("kpu-progress-grand")
+) {
     // Navigate home, then fetch new puzzle, then reset daily progress.
     getPuzzle(true, true);
 } else {

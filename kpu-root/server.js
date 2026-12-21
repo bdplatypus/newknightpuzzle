@@ -2,7 +2,7 @@
 class Grid {
     constructor (size, newsq="b") {
         // Create a blank grid of black squares
-        this.size = size;
+        this.width = size;
         this.grid = [];
         for (let i=0; i<size; i++) {
             let row = [];
@@ -14,9 +14,9 @@ class Grid {
     }
     coded() {
         let txt = "";
-        for (let i=0; i<this.size; i++) {
+        for (let i=0; i<this.width; i++) {
             if (i != 0) {txt += "-"}
-            for (let j=0; j<this.size; j++) {
+            for (let j=0; j<this.width; j++) {
                 txt += this.grid[i][j];
             }
         }
@@ -73,11 +73,12 @@ function onBoard(x, y, width) {
 
 // Recursive route making (tail recursion)
 function route(x, y, width, movesleft, randomKey, movesalready=[]) {
+    let newRandomKey = randomKey;
+
     // Set the start position as a previous move to avoid going back to it
     if (movesalready.length == 0) {
         movesalready = [[x, y]];
     }
-    console.log(movesalready);
 
     // Generate possible moves from position
     let possibleMoves = knightMoves(x, y);
@@ -110,6 +111,17 @@ function route(x, y, width, movesleft, randomKey, movesalready=[]) {
         return true;
     })
 
+    // Shuffle possible moves to try random ones first
+    let newPossibleMoves = [];
+    let originalLength = possibleMoves.length;
+    for (let i=0; i<originalLength; i++) {
+        let r;
+        [r, newRandomKey] = random(possibleMoves.length, newRandomKey);
+        newPossibleMoves.push(possibleMoves[r]);
+        possibleMoves.splice(r, 1);
+    }
+    possibleMoves = newPossibleMoves;
+
     // Loop through all possible moves (could have used filter)
     let solutionfound = [];
     let issolutionfound = false;
@@ -120,11 +132,11 @@ function route(x, y, width, movesleft, randomKey, movesalready=[]) {
         newmovesalready.push(move);
 
         // See if the move works
-        let [solution, success] = route(newx, newy, width, movesleft-1, randomKey, newmovesalready);
+        let [solution, success] = route(newx, newy, width, movesleft-1, newRandomKey, newmovesalready);
         let newsolution = structuredClone(solution);
-        // If it works, store the solution
+
+        // If it works, then store the solution
         if (success) {
-            newsolution.unshift([newx, newy]);
             solutionfound = newsolution;
             issolutionfound = true;
             break; // This is important for efficiency - stop looking for other good solutions
@@ -135,6 +147,27 @@ function route(x, y, width, movesleft, randomKey, movesalready=[]) {
     } else {
         return [[], false];
     }
+}
+
+function divertSquares(squareGrid) {
+    let squares = squareGrid;
+    const width = squares.width;
+    for (let i=0; i<width; i++) {
+        for (let j=0; j<width; j++) {
+            let neighbourMoveCount = 0;
+            let neighbours = knightMoves(j, i);
+            for (let neighbour of neighbours) {
+                let [nx, ny] = neighbour;
+                if (onBoard(nx, ny, width) && squares.getSquare(nx, ny) != "b") {
+                    neighbourMoveCount++;
+                }
+            }
+            if (neighbourMoveCount <= 1) {
+                squares.setSquare(j, i, "w");
+            }
+        }
+    }
+    return squares;
 }
 
 // Main puzzle generating call
@@ -157,6 +190,17 @@ function puzzleGenerate(width, randomKey, moves) {
         let [cx, cy] = coord;
         squares.setSquare(cx, cy, "w");
     }
+
+    if (!success) {
+        console.log("COULDN'T GENERATE!");
+    }
+
+    // Add in extra blank squares for more diversions
+    divertSquares(squares);
+
+    // Put finish square on the grid
+    let [lastx, lasty] = solution[solution.length-1]
+    squares.setSquare(lastx, lasty, "f");
 
     return {
         squares: squares.coded(),
@@ -238,6 +282,8 @@ app.post("/puzzles", (req, res) => {
     // Validation needed!
 
     const reqbody = req.body; // Fetch auto-converts string to JSON.
+    const randomConstant = 17.278436; // It'll take around 10 000 000 puzzles for one to repeat
+    let randomKey = ((reqbody.puzzlenumber**2)%randomConstant)/randomConstant;
     if (reqbody.puzzletype == "grandmaster") {
         if (reqbody.puzzlenumber in customGrandmasters) {
             let customPuzzle = customGrandmasters[reqbody.puzzlenumber];

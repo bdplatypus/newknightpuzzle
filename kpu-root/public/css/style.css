@@ -5,9 +5,18 @@
 html, body {
     margin: 0;
     padding: 0;
+    height: 100%;
+}
+
+body {
+    background-blend-mode: lighten;
+    background-color: var(--background);
+    background-image: url(/images/kpu-background.svg);
+    background-size: 256px;
     --theme: #97bc62;
     --theme-yellow: #ffd700;
     --theme-red: #f03a46;
+    --theme-blue: #16a7c4;
     --grey: #dddddd;
     --grey-border: 2px solid var(--grey);
     --no-border: 2px solid white;
@@ -21,18 +30,29 @@ html, body {
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 300;
-    height: 100%;
 }
 
-body {
-    background-blend-mode: lighten;
-    background-color: #ffffff;
-    background-image: url(/images/kpu-background.svg);
-    background-size: 256px;
+body.dark {
+    --grey: #464646;
+    --grey-border: 2px solid var(--grey);
+    --no-border: 2px solid #000000;
+    --invis-border: 2px solid transparent;
+    --font-body: Poppins, Helvetica, sans-serif;
+    --font-title: "Zilla Slab", Georgia, "Times New Roman", serif;
+    --text-color: #ffffff;
+    --text-fade: #888888;
+    --background: #000000;
+    --background-through: #00000099;
+    background-blend-mode: darken;
+    background-color: var(--background);
 }
 
 body:has(#header-a-home.selected) {
     background-color: #eeeeee;
+}
+
+body.dark:has(#header-a-home.selected) {
+    background-color: #111111;
 }
 
 main {
@@ -90,6 +110,90 @@ body .bold-box {
     border: none;
     margin: 0 0 10px;
     color: #000000;
+}
+
+body .bold-box>p,
+body .bold-box>h2 {
+    color: #000000 !important;
+}
+
+body .bold-circle {
+    font-family: var(--font-body);
+    font-size: 1.0rem;
+    font-weight: 500;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body .bold-circle.empty {
+    border: var(--grey-border);
+    color: var(--text-color);
+}
+
+body .bold-circle.red-empty {
+    border: var(--grey-border);
+    border-color: var(--theme-red);
+    color: var(--text-color);
+}
+
+body .bold-circle.done {
+    background-color: var(--theme);
+    color: #000000;
+}
+
+body .bold-circle.freeze {
+    background-color: var(--theme-blue);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    color: #000000;
+}
+
+body label.setting {
+    width: 100%;
+    display: flex;
+    gap: 5px;
+    margin: 0 0 10px;
+    cursor: pointer;
+    user-select: none;
+}
+
+body div.checkbox {
+    position: relative;
+    display: inline;
+    width: 20px;
+    height: 20px;
+}
+
+body div.checkbox>div.checkbox-display {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 3;
+    border: var(--grey-border);
+    border-radius: 2px;
+}
+
+body div.checkbox:has(:checked)>div.checkbox-display {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 3;
+    border: none;
+    border-radius: 2px;
+    background-color: var(--theme);
+    background-image: url(/images/kpu-tick.svg);
+}
+
+body div.checkbox>input {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    margin: 0;
+    padding: 0;
+    z-index: 4;
+    opacity: 0;
 }
 
 body img {
@@ -214,6 +318,15 @@ main .grid.resize-content>*>.square {
 
 .square.correct {
     background-color: var(--theme);
+    border: var(--invis-border);
+    background-image: url(/images/kpu-tick.svg);
+    background-size: 60%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.square.amber {
+    background-color: var(--theme-yellow);
     border: var(--invis-border);
     background-image: url(/images/kpu-tick.svg);
     background-size: 60%;
