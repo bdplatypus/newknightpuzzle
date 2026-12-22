@@ -1,0 +1,2 @@
+# Ignore the webstats so updates don't use out of date stats
+kpu-root/autostats.json
