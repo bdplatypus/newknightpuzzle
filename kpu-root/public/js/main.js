@@ -926,6 +926,9 @@ function navLinks(elemId, updateURL=true) {
         url.searchParams.set("t", elemId.match(/^header-a-(.*)$/)[1]); // Capture group 1: header-a-?
         window.history.pushState({}, "", url);
     }
+
+    // Close menu
+    document.getElementById("checkbox-menu").checked = false;
 }
 
 function navURLPage() {
