@@ -34,7 +34,8 @@
         position: sticky;
         top: 20px;
         width: 100%;
-        left: 0;
+        left: calc(50% - 400px); /* Min left = 0 is assumed */
+        max-width: 800px;
         height: 50px;
     }
 
@@ -94,14 +95,26 @@
         cursor: pointer;
     }
 
-    & .top>div.icon.hidden {
+    & .top>a.icon.knight-2 {
         width: 50px;
-        height: 50px; /* Just to push the title over to the centre in the flexbox */
+        height: 50px;
+        min-width: 50px;
+        background-color: var(--background);
+        background-color: white;
+        background-image: url(/images/kpu-knight-2.svg);
+        background-position: center;
+        background-size: 75%;
+        background-repeat: no-repeat;
+        border: var(--invis-border);
+        cursor: pointer;
     }
 }
 
 body.dark .header {
     & a.icon.streak {
+        filter: invert(1);
+    }
+    & a.icon.knight-2 {
         filter: invert(1);
     }
     & .title {

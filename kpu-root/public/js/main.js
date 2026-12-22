@@ -128,8 +128,7 @@ const messages = {
         document.getElementById("main").innerHTML = `
         <h2>Merry Christmas</h2>
         <p>Today's puzzle is slightly different. In fact, it's not a knight puzzle at all...</p>
-        <button id="nav-home-puzzle">Play</button>
-        <small>If this is your first time, don't panic! The instructions are on the "learn" tab.</small>`;
+        <button id="nav-home-puzzle">Play</button>`;
         document.getElementById("nav-home-puzzle").addEventListener("click", function () {
             navPuzzle();
             navLinks("header-a-puzzle");
@@ -222,23 +221,22 @@ function navStats() {
     <h2>Your stats</h2>
     <div class="division-h">
         <div class="bold-box">
-            <h2>${stats.streak}</h2>
-            <small>Streak</small>
+            <h2 class="bold">${stats.streak}</h2>
+            <small>Current Streak</small>
         </div>
         <div class="bold-box">
-            <h2>${stats.maxstreak}</h2>
+            <h2 class="bold">${stats.maxstreak}</h2>
             <small>Max Streak</small>
         </div>
         <div class="bold-box">
-            <h2>${stats.perfectgames}</h2>
+            <h2 class="bold">${stats.perfectgames}</h2>
             <small>Perfect Games</small>
         </div>
         <div class="bold-box">
-            <h2>${stats.totalgames}</h2>
+            <h2 class="bold">${stats.totalgames}</h2>
             <small>Total Games</small>
         </div>
     </div>
-    <h2>This week</h2>
     <div id="week-view" class="division-h"></div>
     <p id="streak-freeze"></p>
 
@@ -250,10 +248,10 @@ function navStats() {
         </div>
         <p>Dark Mode</p>
     </label>
-    <p>Hints are coming soon.</p>
+
     <h2>Privacy</h2>
-    <p>KnightPuzzle uses anonymous cookies to remember your game progress and count how many daily puzzles are completed each day.</p>
-    <p>If you'd rather not have these cookies, you can delete them and exit KnightPuzzle <a href="/privacy">here</a>.</p>
+    <p>KnightPuzzle uses anonymous cookies to remember your game progress and analyse how many individuals complete each daily puzzle.</p>
+    <button id="delete-cookies" class="inline">Delete all progress and exit</button>
     `;
 
     // Update week view
@@ -287,6 +285,21 @@ function navStats() {
         window.localStorage.setItem("kpu-settings", JSON.stringify(settings));
         applySettings();
     })
+
+    // Cookies
+    document.getElementById("delete-cookies").addEventListener("click", function () {
+        alertBox(
+            "Delete progress",
+            "Are you sure you want to delete all KnightPuzzle cookies? This action is irreversible!",
+            [["Cancel", function() {null}], ["Delete", function() {
+                const cookies = ["kpu-client-date", "kpu-stats", "kpu-settings", "kpu-puzzle", "kpu-progress", "kpu-puzzle-grand", "kpu-progress-grand", "tough_kpu-progress", "kpu-uid", "kpu-uid-v2", "kpu-uid-v3", "kpu-uid-v4", "kpu-uid-v5"];
+                for (let cookie of cookies) {
+                    window.localStorage.removeItem(cookie);
+                }
+                window.close();
+            }]]
+        )
+    })
 }
 
 function navArchiveSpecific(puzzlenumber) {
@@ -298,7 +311,9 @@ function navArchiveSpecific(puzzlenumber) {
 function navArchive(expand=false) {
     document.getElementById("main").innerHTML = `
     <h2>Puzzle archive</h2>
+    <p>The Archive will be available soon.</p>
     <div id="puzzles" class="section"></div>`;
+    /*
     let date = Number(window.localStorage.getItem("kpu-client-date"));
     let puzzles = document.getElementById("puzzles");
     let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
@@ -374,6 +389,7 @@ function navArchive(expand=false) {
             navArchive(expand=true);
         })
     })
+    */
 }
 
 function navPuzzle() {
@@ -447,7 +463,11 @@ function navPuzzle() {
             x = square[0];
             y = square[1];
             if (i == 0) { // If the start square
-                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player queen";
+                }
             } else if (i == len-1) { // If the finish square
                 document.getElementById(`square-${y}-${x}`).className = "square finish";
             } else if (puzzle.solution.some((item) => equalArray(item, square))) { // If a correct square
@@ -473,10 +493,16 @@ function navPuzzle() {
         for (let square of progress) {
             x = square[0];
             y = square[1];
-            if (i < len-1) {
+            if (i == 0 && len > 1) {
+                document.getElementById(`square-${y}-${x}`).className = "square start";
+            } else if (i < len-1) {
                 document.getElementById(`square-${y}-${x}`).className = "square dot";
             } else {
-                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player queen";
+                }
             }
             i++;
         }
@@ -578,7 +604,11 @@ function navGrandmaster() {
             x = square[0];
             y = square[1];
             if (i == 0) { // If the start square
-                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player queen";
+                }
             } else if (i == len-1) { // If the finish square
                 document.getElementById(`square-${y}-${x}`).className = "square finish";
             } else if (puzzle.solution.some((item) => equalArray(item, square))) { // If a correct square
@@ -602,10 +632,16 @@ function navGrandmaster() {
         for (let square of progress) {
             x = square[0];
             y = square[1];
-            if (i < len-1) {
+            if (i == 0 && len > 1) {
+                document.getElementById(`square-${y}-${x}`).className = "square start";
+            } else if (i < len-1) {
                 document.getElementById(`square-${y}-${x}`).className = "square dot";
             } else {
-                document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square player queen";
+                }
             }
             i++;
         }
@@ -735,7 +771,7 @@ function clickGrid(x, y) {
     if (!valid) {
         alertBox(
             "Invalid Move",
-            "You can only move in an L-shape onto white squares until you reach the finish square.",
+            "",
             [["OK", function(){null}]]
         )
         return;
@@ -785,7 +821,7 @@ function clickGridGrandmaster(x, y) {
     if (!valid) {
         alertBox(
             "Invalid Move",
-            "You can only move in an L-shape onto white squares until you reach the finish square.",
+            "",
             [["OK", function(){null}]]
         )
         return;
@@ -851,13 +887,6 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
             // This needs to happen before the home page is updated
         }
     })
-    .then(response => {
-        // Update home page
-        if (navigateHome) {
-            navLinks("header-a-home");
-            navHome();
-        }
-    })
     .catch(error => {
         console.error("Error fetching puzzle: ", error);
         alertBox(
@@ -884,6 +913,13 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
         if (resetDailyProgress) {
             resetGrandmasterProgress();
             // This also initialises the grandmaster progress in the local storage
+        }
+    })
+    .then(response => {
+        // Update home page
+        if (navigateHome) {
+            navLinks("header-a-home");
+            navHome();
         }
     })
     .catch(error => {
@@ -931,10 +967,13 @@ document.getElementById("header-a-stats").addEventListener("click", function () 
     navLinks("header-a-stats");
     navStats();
 });
+document.getElementById("header-a-icon").addEventListener("click", function () {
+    navLinks("header-a-home");
+    navHome();
+});
 
 // Get date for puzzle fetch
-const datedays = 854//Math.floor(new Date().getTime()/86400000)-19955;
-console.log(datedays);
+const datedays = 858//Math.floor(new Date().getTime()/86400000)-19955;
 
 // If the puzzler has no stats
 if (!window.localStorage.getItem("kpu-stats")) {
@@ -965,11 +1004,15 @@ if (!stats.streak) {
 } if (!stats.gamedates) {
     // This stat is new!
     // Fill in all the calendar dates of the user's streak
-    stats.gamedates = [];
-    let dateCopy = datedays-1;
-    for (let i=0; i<stats.streak; i++) {
-        stats.gamedates.push(dateCopy);
-        dateCopy--;
+    if (stats.streakdate == datedays-1) {
+        stats.gamedates = [];
+        let dateCopy = datedays-1;
+        for (let i=0; i<stats.streak; i++) {
+            stats.gamedates.push(dateCopy);
+            dateCopy--;
+        }
+    } else {
+        stats.gamedates = [];
     }
 } if (!stats.streakfreeze) {
     // This stat is new!
@@ -990,10 +1033,15 @@ if (!window.localStorage.getItem("kpu-settings")) {
 // Apply settings
 applySettings();
 
+// Update stats
+const prevDate = window.localStorage.getItem("kpu-client-date") ? window.localStorage.getItem("kpu-client-date") : -1
+window.localStorage.setItem("kpu-client-date", `${datedays}`);
+updateStats(finished=false);
+
 // If the date is different OR the user doesn't have the puzzle, progress or client-date cached
 if (
     !window.localStorage.getItem("kpu-client-date") ||
-    window.localStorage.getItem("kpu-client-date") != datedays ||
+    prevDate != datedays ||
 
     !window.localStorage.getItem("kpu-puzzle") ||
     !window.localStorage.getItem("kpu-puzzle-grand") ||
@@ -1007,9 +1055,3 @@ if (
     navLinks("header-a-home");
     navHome();
 }
-
-// Update stats
-updateStats(finished=false);
-
-// Update the date
-window.localStorage.setItem("kpu-client-date", `${datedays}`);

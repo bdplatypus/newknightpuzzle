@@ -213,14 +213,14 @@ function puzzleGenerate(width, randomKey, moves) {
 
 // Database of puzzles
 const customPuzzles = {
-    /*852: {
+    857: {
         width: 8,
-        squares: new Grid(8, "w").coded(),
-        solution: [[3, 1], [2, 2]],
-        start: [2, 3],
-        finish: [4, 5],
+        squares: "wbbwwwww-wwwwbbwb-wbwwbwww-wbbbbwbb-bbwbwbww-fwwbwwww-wbwwwbww-wwwbwbww",
+        solution: [[2, 1], [3, 0], [6, 0], [6, 2], [4, 4], [4, 7], [2, 5], [0, 5]],
+        start: [2, 1],
+        finish: [0, 5],
         variant: "queen-puzzle",
-    }*/
+    }
 }
 // Database of puzzles
 const customGrandmasters = {
@@ -297,7 +297,7 @@ app.post("/puzzles", (req, res) => {
             })
             return;
         }
-        let puzzle = puzzleGenerate(12, 0.79783908, 15);
+        let puzzle = puzzleGenerate(12, randomKey, 15);
         res.status(200).json({
             width: 12,
             squares: puzzle.squares,
@@ -319,7 +319,7 @@ app.post("/puzzles", (req, res) => {
             })
             return;
         }
-        let puzzle = puzzleGenerate(8, 0.79783908, 15);
+        let puzzle = puzzleGenerate(8, randomKey, 15);
         res.status(200).json({
             width: 8,
             squares: puzzle.squares,

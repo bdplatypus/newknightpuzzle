@@ -73,6 +73,7 @@ body hr {
     border: none;
     background-color: var(--grey);
     margin: 0 0 10px;
+    width: 100%;
 }
 
 body p {
@@ -100,13 +101,21 @@ body h2 {
     color: var(--text-color);
 }
 
+main>h2 {
+    margin-top: 30px; /* Just for spacing - doesn't apply to normal styles (eg. nested elements, alert boxes...) */
+}
+
+body h2.bold {
+    color: var(--theme);
+}
+
 body button {
     display: block;
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 500;
     width: 200px;
-    min-width: 160px;
+    min-width: 120px;
     padding: 15px;
     background-color: var(--theme);
     border-radius: 2px;
@@ -130,20 +139,10 @@ body .bold-box {
     font-family: var(--font-body);
     font-size: 1.0rem;
     font-weight: 500;
-    width: 70px;
-    padding: 10px;
+    width: 50px;
     padding-bottom: 0;
-    background-color: var(--theme);
-    border-radius: 2px;
     border: none;
     margin: 0 0 10px;
-    color: #000000;
-}
-
-body .bold-box>p,
-body .bold-box>h2,
-body .bold-box>small {
-    color: #000000 !important;
 }
 
 body div.section {
@@ -183,7 +182,7 @@ body .bold-circle.done {
 
 body .bold-circle.freeze {
     background-color: var(--theme-blue);
-    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    clip-path: polygon(50% 0, 90% 20%, 100% 50%, 80% 90%, 50% 100%, 10% 80%, 0 50%, 20% 10%);
     color: #000000;
 }
 
@@ -194,6 +193,7 @@ body label.setting {
     margin: 0 0 10px;
     cursor: pointer;
     user-select: none;
+    max-width: 120px;
 }
 
 body div.checkbox {
@@ -309,7 +309,10 @@ main .grid.resize-content>*>.square {
     }
 }
 
-body.dark .square.white {
+body.dark .square.white,
+body.dark .square.dot,
+body.dark .square.corrected,
+body.dark .square.start {
     border: var(--invis-border);
 }
 
@@ -359,6 +362,20 @@ body.dark .square.black {
     border: var(--grey-border);
     background-image: url(/images/kpu-dot.svg);
     background-color: white;
+    cursor: pointer;
+    &:hover {
+        border-color: var(--theme-red);
+    }
+}
+
+.square.start {
+    border: var(--grey-border);
+    background-image: url(/images/kpu-knight-2.svg);
+    background-size: 100%;
+    background-position: center;
+    background-color: #ffffff88;
+    background-repeat: no-repeat;
+    background-blend-mode: lighten;
     cursor: pointer;
     &:hover {
         border-color: var(--theme-red);
