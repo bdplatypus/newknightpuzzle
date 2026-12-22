@@ -1055,3 +1055,27 @@ if (
     navLinks("header-a-home");
     navHome();
 }
+
+// If the URL points to a different tab:
+
+const params = new URLSearchParams(window.location.search);
+switch (params.get("t")) {
+    case null:
+        break;
+    case "learn":
+        navLinks("header-a-learn");
+        navLearn();
+        break;
+    case "puzzle":
+        navLinks("header-a-puzzle");
+        navPuzzle();
+        break;
+    case "grandmaster":
+        navLinks("header-a-grandmaster");
+        navGrandmaster();
+        break;
+    case "archive":
+        navLinks("header-a-archive");
+        navArchive();
+        break;
+}
