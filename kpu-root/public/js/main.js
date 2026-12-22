@@ -861,6 +861,8 @@ function navLinks(elemId) {
     } else {
         document.getElementById("header-a-stats").style.border = "var(--invis-border)";
     }
+    const url = new URL(window.location.href);
+    url.searchParams.set("t", elemId.match(/\s/)[1]); // Capture group 1
 }
 
 // Fetching daily puzzle
