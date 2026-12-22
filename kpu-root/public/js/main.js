@@ -1144,7 +1144,7 @@ if (!stats.streak) {
 } if (!stats.gamedates) {
     // This stat is new!
     // Fill in all the calendar dates of the user's streak
-    if (stats.streakdate == datedays-1) {
+    if (stats.streakdate >= datedays-1) {
         stats.gamedates = [];
         let dateCopy = datedays-1;
         for (let i=0; i<stats.streak; i++) {
@@ -1154,6 +1154,7 @@ if (!stats.streak) {
     } else {
         stats.gamedates = [];
     }
+    stats.streak = stats.maxstreak;
 } if (!stats.streakfreeze) {
     // This stat is new!
     stats.streakfreeze = false;
