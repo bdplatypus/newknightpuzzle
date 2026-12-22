@@ -1113,7 +1113,7 @@ document.getElementById("header-a-icon").addEventListener("click", function () {
 });
 
 // Get date for puzzle fetch
-const datedays = 860//Math.floor(new Date().getTime()/86400000)-19955;
+const datedays = Math.floor(new Date().getTime()/86400000)-19955;
 
 // If the puzzler has no stats
 if (!window.localStorage.getItem("kpu-stats")) {
