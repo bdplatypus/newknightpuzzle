@@ -48,12 +48,16 @@ body.dark {
     background-color: var(--background);
 }
 
-body:has(#header-a-home.selected) {
+body:has(#header-a-home.selected),
+body:has(#header-a-stats.selected) {
     background-color: #eeeeee;
+    /* Show background puzzle image */
 }
 
-body.dark:has(#header-a-home.selected) {
+body.dark:has(#header-a-home.selected),
+body.dark:has(#header-a-stats.selected) {
     background-color: #111111;
+    /* Show background puzzle image */
 }
 
 main {
@@ -370,7 +374,6 @@ body.dark .square.black {
 
 .square.start {
     border: var(--grey-border);
-    background-image: url(/images/kpu-knight-2.svg);
     background-size: 100%;
     background-position: center;
     background-color: #ffffff88;
@@ -380,6 +383,13 @@ body.dark .square.black {
     &:hover {
         border-color: var(--theme-red);
     }
+}
+
+.square.start.knight {
+    background-image: url(/images/kpu-knight-2.svg);
+}
+.square.start.queen {
+    background-image: url(/images/kpu-queen.svg);
 }
 
 .square.correct {
@@ -406,6 +416,7 @@ body.dark .square.black {
     background-size: 60%;
     background-position: center;
     background-repeat: no-repeat;
+    background-color: white;
 }
 
 .square.incorrect {

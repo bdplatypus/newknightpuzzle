@@ -214,6 +214,8 @@ function puzzleGenerate(width, randomKey, moves) {
 // Database of puzzles
 const customPuzzles = {
     857: {
+        name: "Queen Puzzle",
+        description: "A bit of Christmas fun! Try and get to the finish in as few queen moves as possible...",
         width: 8,
         squares: "wbbwwwww-wwwwbbwb-wbwwbwww-wbbbbwbb-bbwbwbww-fwwbwwww-wbwwwbww-wwwbwbww",
         solution: [[2, 1], [3, 0], [6, 0], [6, 2], [4, 4], [4, 7], [2, 5], [0, 5]],
@@ -233,6 +235,7 @@ const path = require("path");
 const crypto = require("crypto");
 const helmet = require("helmet");
 const { nextTick } = require("process");
+const { readFile, writeFile } = require("fs/promises");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -278,6 +281,12 @@ app.get("/", (req, res) => {
     });
 })
 
+app.get("/webstats", (req, res) => {
+    res.render("webstats", {
+        title: "Website Stats - The Knight Puzzle"
+    });
+})
+
 app.post("/puzzles", (req, res) => {
     // Validation needed!
 
@@ -288,6 +297,8 @@ app.post("/puzzles", (req, res) => {
         if (reqbody.puzzlenumber in customGrandmasters) {
             let customPuzzle = customGrandmasters[reqbody.puzzlenumber];
             res.status(200).json({
+                name: customPuzzle.name,
+                description: customPuzzle.description,
                 width: customPuzzle.width,
                 squares: customPuzzle.squares,
                 start: customPuzzle.start,
@@ -299,6 +310,8 @@ app.post("/puzzles", (req, res) => {
         }
         let puzzle = puzzleGenerate(12, randomKey, 15);
         res.status(200).json({
+            name: `Grandmaster #${reqbody.puzzlenumber}`,
+            description: null,
             width: 12,
             squares: puzzle.squares,
             start: puzzle.start,
@@ -310,6 +323,8 @@ app.post("/puzzles", (req, res) => {
         if (reqbody.puzzlenumber in customPuzzles) {
             let customPuzzle = customPuzzles[reqbody.puzzlenumber];
             res.status(200).json({
+                name: customPuzzle.name,
+                description: customPuzzle.description,
                 width: customPuzzle.width,
                 squares: customPuzzle.squares,
                 start: customPuzzle.start,
@@ -321,6 +336,8 @@ app.post("/puzzles", (req, res) => {
         }
         let puzzle = puzzleGenerate(8, randomKey, 15);
         res.status(200).json({
+            name: `Puzzle #${reqbody.puzzlenumber}`,
+            description: null,
             width: 8,
             squares: puzzle.squares,
             start: puzzle.start,
@@ -328,6 +345,60 @@ app.post("/puzzles", (req, res) => {
             solution: puzzle.solution,
             variant: "knight-puzzle",
         })
+    }
+})
+
+app.post("/uid", (req, res) => {
+    res.json({uid: crypto.randomUUID()});
+})
+
+app.post("/stats", async (req, res) => {
+    const path = "autostats.json";
+    // Load data
+    let data;
+    try {
+        const read = await readFile(path, "utf8");
+        data = JSON.parse(read);
+        res.json(data);
+    } catch (error) {
+        console.log("Error reading file: "+error);
+    }
+})
+
+app.post("/beep", async (req, res) => {
+    const path = "autostats.json";
+    // Load data
+    let data;
+    try {
+        const read = await readFile(path, "utf8");
+        data = JSON.parse(read);
+    } catch (error) {
+        console.log("Error reading file: "+error);
+    }
+
+    // Create empty fields for today
+    // Fields must already exist in JSON file
+    const fields = ["done-perfect", "done"];
+    for (let field of fields) {
+        if (!(String(req.body.date) in data[field])) {
+            data[field][String(req.body.date)] = [];
+        }
+    }
+
+    // Increment stats
+    let todaysField = data[req.body.status][String(req.body.date)];
+    if (!todaysField.includes(req.body.uid)) {
+        todaysField.push(req.body.uid);
+    }
+    data[req.body.status][String(req.body.date)] = todaysField;
+
+    // Save data
+    try {
+        const write = JSON.stringify(data, null, 4);
+        // Format in 4-space indentation for readability
+        await writeFile(path, write, "utf8");
+    } catch (error) {
+        console.log("Error writing file: "+error);
     }
 })
 

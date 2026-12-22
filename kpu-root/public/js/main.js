@@ -76,10 +76,26 @@ const messages = {
             navLinks("header-a-puzzle");
         })
     },
-    "daily-done": function() {
+    "daily-done": function(puzzle, progress) {
         document.getElementById("main").innerHTML = `
         <h2>Congrats</h2>
-        <p>You completed the daily puzzle!</p>
+        <p>You completed the daily puzzle in ${progress.length-1} moves! You could have done it in ${puzzle.solution.length-1}.</p>
+        <p>Try the Grandmaster puzzle to get a single-use Streak Freeze.</p>
+        <button id="nav-home-puzzle">Review puzzle</button>
+        <button id="nav-home-grandmaster">Grandmaster</button>`;
+        document.getElementById("nav-home-puzzle").addEventListener("click", function () {
+            navPuzzle();
+            navLinks("header-a-puzzle");
+        })
+        document.getElementById("nav-home-grandmaster").addEventListener("click", function () {
+            navGrandmaster();
+            navLinks("header-a-grandmaster");
+        })
+    },
+    "daily-done-perfect": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>Congrats</h2>
+        <p>You completed the daily puzzle in the optimal number of moves!</p>
         <p>Try the Grandmaster puzzle to get a single-use Streak Freeze.</p>
         <button id="nav-home-puzzle">Review puzzle</button>
         <button id="nav-home-grandmaster">Grandmaster</button>`;
@@ -108,10 +124,26 @@ const messages = {
             navLinks("header-a-grandmaster");
         })
     },
-    "grandmaster-done": function() {
+    "grandmaster-done": function(grandpuzzle, grandprogress) {
         document.getElementById("main").innerHTML = `
         <h2>Congrats</h2>
-        <p>You completed the grandmaster puzzle!</p>
+        <p>You completed the grandmaster puzzle in ${grandprogress.length-1} moves! You could have done it in ${grandpuzzle.solution.length-1}.</p>
+        <p>You now have a streak freeze.</p>
+        <button id="nav-home-grandmaster">Review grandmaster</button>
+        <button id="nav-home-stats">View stats</button>`;
+        document.getElementById("nav-home-grandmaster").addEventListener("click", function () {
+            navGrandmaster();
+            navLinks("header-a-grandmaster");
+        })
+        document.getElementById("nav-home-stats").addEventListener("click", function () {
+            navStats();
+            navLinks("header-a-stats");
+        })
+    },
+    "grandmaster-done-perfect": function() {
+        document.getElementById("main").innerHTML = `
+        <h2>You're a Grandmaster!</h2>
+        <p>You completed the grandmaster puzzle in the optimal number of moves!</p>
         <p>You now have a streak freeze.</p>
         <button id="nav-home-grandmaster">Review grandmaster</button>
         <button id="nav-home-stats">View stats</button>`;
@@ -126,7 +158,7 @@ const messages = {
     },
     "christmas": function() {
         document.getElementById("main").innerHTML = `
-        <h2>Merry Christmas</h2>
+        <h2>Merry Christmas!</h2>
         <p>Today's puzzle is slightly different. In fact, it's not a knight puzzle at all...</p>
         <button id="nav-home-puzzle">Play</button>`;
         document.getElementById("nav-home-puzzle").addEventListener("click", function () {
@@ -171,11 +203,19 @@ function navHome() {
     } else if (!finished) {
         messages["daily-in-progress"]();
     } else if (!grandStarted) {
-        messages["daily-done"]();
+        if (progress.length <= puzzle.solution.length) { // Perfect puzzle
+            messages["daily-done-perfect"]();
+        } else {
+            messages["daily-done"](puzzle, progress);
+        }
     } else if (!grandFinished) {
         messages["grandmaster-in-progress"]();
     } else {
-        messages["grandmaster-done"]();
+        if (grandProgress.length <= grandPuzzle.solution.length) { // Perfect puzzle
+            messages["grandmaster-done-perfect"]();
+        } else {
+            messages["grandmaster-done"](grandPuzzle, grandProgress);
+        }
     }
     
 }
@@ -218,7 +258,7 @@ function navStats() {
     let settings = JSON.parse(window.localStorage.getItem("kpu-settings"));
 
     document.getElementById("main").innerHTML = `
-    <h2>Your stats</h2>
+    <h2>Daily puzzle stats</h2>
     <div class="division-h">
         <div class="bold-box">
             <h2 class="bold">${stats.streak}</h2>
@@ -226,7 +266,7 @@ function navStats() {
         </div>
         <div class="bold-box">
             <h2 class="bold">${stats.maxstreak}</h2>
-            <small>Max Streak</small>
+            <small>Record Streak</small>
         </div>
         <div class="bold-box">
             <h2 class="bold">${stats.perfectgames}</h2>
@@ -405,7 +445,10 @@ function navPuzzle() {
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress"));
     
     document.getElementById("main").innerHTML = `
-        <h2>Puzzle #${datedays}</h2>
+        <h2>${puzzle.name}</h2>
+
+        ${puzzle.description ? `<small>${puzzle.description}</small>` : ""}
+        
         <div class="grid resize-content" id="grid"></div>`;
     
     let grid = document.getElementById("grid");
@@ -493,8 +536,12 @@ function navPuzzle() {
         for (let square of progress) {
             x = square[0];
             y = square[1];
-            if (i == 0 && len > 1) {
-                document.getElementById(`square-${y}-${x}`).className = "square start";
+            if (i == 0 && !equalArray(square, progress[progress.length-1])) { // Make sure knight isn't on the start square before putting it down
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square start knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square start queen";
+                }
             } else if (i < len-1) {
                 document.getElementById(`square-${y}-${x}`).className = "square dot";
             } else {
@@ -534,19 +581,24 @@ function navGrandmaster() {
     // If player hasn't completed the daily puzzle first:
     let dailypuzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
     let dailyprogress = JSON.parse(window.localStorage.getItem("kpu-progress"));
-    if (!equalArray(dailypuzzle.finish, dailyprogress[dailyprogress.length-1])) {
-        document.getElementById("main").innerHTML = `
-        <h2>Grandmaster #${datedays}</h2>
-        <p>Complete the Daily puzzle to unlock the Grandmaster puzzle.</p>`;
-        return;
-    }
 
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle-grand"));
     let progress = JSON.parse(window.localStorage.getItem("kpu-progress-grand"));
+
+    if (!equalArray(dailypuzzle.finish, dailyprogress[dailyprogress.length-1])) {
+        document.getElementById("main").innerHTML = `
+        <h2>${puzzle.name}</h2>
+        
+        <p>Complete the Daily puzzle to unlock the Grandmaster puzzle.</p>`;
+        return;
+    }
     
     // The rest of this function is just copied from navPuzzle(). Enjoy!
     document.getElementById("main").innerHTML = `
-        <h2>Grandmaster #${datedays}</h2>
+        <h2>${puzzle.name}</h2>
+
+        ${puzzle.description ? `<small>${puzzle.description}</small>` : ""}
+        
         <div class="grid resize-content" id="grid"></div>`;
     
     let grid = document.getElementById("grid");
@@ -632,8 +684,12 @@ function navGrandmaster() {
         for (let square of progress) {
             x = square[0];
             y = square[1];
-            if (i == 0 && len > 1) {
-                document.getElementById(`square-${y}-${x}`).className = "square start";
+            if (i == 0 && !equalArray(square, progress[progress.length-1])) { // Make sure knight isn't on the start square before putting it down
+                if (puzzle.variant == "knight-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square start knight";
+                } else if (puzzle.variant == "queen-puzzle") {
+                    document.getElementById(`square-${y}-${x}`).className = "square start queen";
+                }
             } else if (i < len-1) {
                 document.getElementById(`square-${y}-${x}`).className = "square dot";
             } else {
@@ -788,6 +844,10 @@ function clickGrid(x, y) {
         navHome(); // Finished puzzle
         navLinks("header-a-home");
         updateStats(finished=true, perfectGame);
+        beepServer("done");
+        if (perfectGame) {
+            beepServer("done-perfect");
+        }
     } else {
         navPuzzle(); // Update puzzle
     }
@@ -848,7 +908,7 @@ function clickGridGrandmaster(x, y) {
 }
 
 // Update header tabs
-function navLinks(elemId) {
+function navLinks(elemId, updateURL=true) {
     document.querySelectorAll(".header>nav>a").forEach((e) => {
         if (e.id != elemId) {
             e.classList.remove("selected");
@@ -857,16 +917,56 @@ function navLinks(elemId) {
         }
     });
     if (elemId == "header-a-stats") {
-        document.getElementById("header-a-stats").style.border = "var(--grey-border)";
+        document.getElementById("header-a-stats").classList.add("selected");
     } else {
-        document.getElementById("header-a-stats").style.border = "var(--invis-border)";
+        document.getElementById("header-a-stats").classList.remove("selected");
     }
-    const url = new URL(window.location.href);
-    url.searchParams.set("t", elemId.match(/\s/)[1]); // Capture group 1
+    if (updateURL) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("t", elemId.match(/^header-a-(.*)$/)[1]); // Capture group 1: header-a-?
+        window.history.pushState({}, "", url);
+    }
+}
+
+function navURLPage() {
+    // Get initial URL
+    const params = new URLSearchParams(window.location.search);
+    console.log("navigating to "+params.get("t"));
+    // Navigate to page specified by URL parameter
+    switch (params.get("t")) {
+        case null:
+            navLinks("header-a-home", false);
+            navHome();
+            break;
+        case "home":
+            navLinks("header-a-home", false);
+            navHome();
+            break;
+        case "learn":
+            navLinks("header-a-learn", false);
+            navLearn();
+            break;
+        case "puzzle":
+            navLinks("header-a-puzzle", false);
+            navPuzzle();
+            break;
+        case "grandmaster":
+            navLinks("header-a-grandmaster", false);
+            navGrandmaster();
+            break;
+        case "archive":
+            navLinks("header-a-archive", false);
+            navArchive();
+            break;
+        case "stats":
+            navLinks("header-a-stats", false);
+            navStats();
+            break;
+    }
 }
 
 // Fetching daily puzzle
-function getPuzzle(resetDailyProgress=false, navigateHome=false) {
+function getPuzzle(resetDailyProgress=false, navigateToPage=false) {
     // Fetch new puzzles and reset daily progress.
     fetch("/puzzles", {
         method: "POST",
@@ -880,14 +980,46 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
     })
     .then(response => response.json())
     .then(response => {
+        // After fetching puzzle:
+        // Store puzzle
         window.localStorage.setItem("kpu-puzzle", JSON.stringify(response));
-    })
-    .then(response => {
+
+        // Reset progress if needed
         if (resetDailyProgress) {
             resetPuzzleProgress();
             // This also initialises the puzzle progress in the local storage
             // This needs to happen before the home page is updated
         }
+
+        // Fetch grandmaster
+        fetch("/puzzles", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ // Fetch auto-converts string to JSON.
+                puzzlenumber: datedays,
+                puzzletype: "grandmaster",
+            }),
+        })
+        .then(response => response.json())
+        .then(response => {
+            // Then store grandmaster
+            window.localStorage.setItem("kpu-puzzle-grand", JSON.stringify(response));
+        })
+        .then(response => {
+            // Then reset progress as needed
+            if (resetDailyProgress) {
+                resetGrandmasterProgress();
+                // This also initialises the grandmaster progress in the local storage
+            }
+        })
+        .then(response => {
+            // Finally navigate to the correct page
+            if (navigateToPage) {
+                navURLPage();
+            }
+        })
     })
     .catch(error => {
         console.error("Error fetching puzzle: ", error);
@@ -897,43 +1029,46 @@ function getPuzzle(resetDailyProgress=false, navigateHome=false) {
             [["Try again", function(){getPuzzle(true, true)}]]
         )
     })
-    fetch("/puzzles", {
+}
+
+function beepServer(status) {
+    const name = "kpu-uid-v7";
+    fetch("/beep", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ // Fetch auto-converts string to JSON.
-            puzzlenumber: datedays,
-            puzzletype: "grandmaster",
+        body: JSON.stringify({
+            uid: window.localStorage.getItem(name),
+            status: status,
+            date: Number(window.localStorage.getItem("kpu-client-date")),
         }),
     })
-    .then(response => response.json())
-    .then(response => {
-        window.localStorage.setItem("kpu-puzzle-grand", JSON.stringify(response));
-    })
-    .then(response => {
-        if (resetDailyProgress) {
-            resetGrandmasterProgress();
-            // This also initialises the grandmaster progress in the local storage
-        }
-    })
-    .then(response => {
-        // Update home page
-        if (navigateHome) {
-            navLinks("header-a-home");
-            navHome();
-        }
-    })
     .catch(error => {
-        console.error("Error fetching grandmaster puzzle: ", error);
-        alertBox(
-            "Error",
-            "There was an error getting the grandmaster puzzle from the server.",
-            [["Try again", function(){getPuzzle(true, true)}]]
-        )
+        console.error("Error notifying server of finished puzzle: ", error);
     })
 }
 
+function getUID() {
+    const name = "kpu-uid-v7";
+    if (window.localStorage.getItem(name)) {
+        return; // Don't meddle with UID's already there
+    }
+    fetch("/uid", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: "{}",
+    })
+    .then(response => response.json())
+    .then(response => {
+        window.localStorage.setItem(name, String(response.uid));
+    })
+    .catch(error => {
+        console.error("Error getting a user ID: ", error);
+    })
+}
 // Reset localstorage daily progress
 function resetPuzzleProgress() {
     let puzzle = JSON.parse(window.localStorage.getItem("kpu-puzzle"));
@@ -975,7 +1110,7 @@ document.getElementById("header-a-icon").addEventListener("click", function () {
 });
 
 // Get date for puzzle fetch
-const datedays = 858//Math.floor(new Date().getTime()/86400000)-19955;
+const datedays = 860//Math.floor(new Date().getTime()/86400000)-19955;
 
 // If the puzzler has no stats
 if (!window.localStorage.getItem("kpu-stats")) {
@@ -1025,14 +1160,12 @@ if (!stats.streak) {
 }
 window.localStorage.setItem("kpu-stats", JSON.stringify(stats));
 
-// If the puzzler has no settings
+// Use the user's settings
 if (!window.localStorage.getItem("kpu-settings")) {
     window.localStorage.setItem("kpu-settings", JSON.stringify({
         darkmode: false,
     }))
 }
-
-// Apply settings
 applySettings();
 
 // Update stats
@@ -1050,34 +1183,16 @@ if (
     !window.localStorage.getItem("kpu-progress") ||
     !window.localStorage.getItem("kpu-progress-grand")
 ) {
-    // Navigate home, then fetch new puzzle, then reset daily progress.
+    // Fetch new puzzle, then reset daily progress and navigate to the correct page
     getPuzzle(true, true);
 } else {
-    // Navigate home
-    navLinks("header-a-home");
-    navHome();
+    // Navigate to the correct page
+    navURLPage();
 }
 
-// If the URL points to a different tab:
+navigation.addEventListener("navigatesuccess", function () {
+    console.log("navigating");
+    navURLPage(); // Ensure the content is updated when the user navigates
+})
 
-const params = new URLSearchParams(window.location.search);
-switch (params.get("t")) {
-    case null:
-        break;
-    case "learn":
-        navLinks("header-a-learn");
-        navLearn();
-        break;
-    case "puzzle":
-        navLinks("header-a-puzzle");
-        navPuzzle();
-        break;
-    case "grandmaster":
-        navLinks("header-a-grandmaster");
-        navGrandmaster();
-        break;
-    case "archive":
-        navLinks("header-a-archive");
-        navArchive();
-        break;
-}
+getUID(); // Get user ID
