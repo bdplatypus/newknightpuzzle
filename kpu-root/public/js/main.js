@@ -345,7 +345,7 @@ function navStats() {
 function navArchiveSpecific(puzzlenumber) {
     document.getElementById("main").innerHTML = `
     <h2>Puzzle #${puzzlenumber}</h2>
-    <p>The Archive will be finished soon.</p>`;
+    <p>Puzzle not available.</p>`;
 }
 
 function navArchive(expand=false) {
@@ -353,7 +353,6 @@ function navArchive(expand=false) {
     <h2>Puzzle archive</h2>
     <p>The Archive will be available soon.</p>
     <div id="puzzles" class="section"></div>`;
-    /*
     let date = Number(window.localStorage.getItem("kpu-client-date"));
     let puzzles = document.getElementById("puzzles");
     let stats = JSON.parse(window.localStorage.getItem("kpu-stats"));
@@ -429,7 +428,6 @@ function navArchive(expand=false) {
             navArchive(expand=true);
         })
     })
-    */
 }
 
 function navPuzzle() {
@@ -1154,7 +1152,7 @@ if (!stats.streak) {
     } else {
         stats.gamedates = [];
     }
-    stats.streak = stats.maxstreak;
+    stats.streakdate = stats.streakdate-19955;
 } if (!stats.streakfreeze) {
     // This stat is new!
     stats.streakfreeze = false;
