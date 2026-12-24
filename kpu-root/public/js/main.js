@@ -292,7 +292,6 @@ function navStats() {
     <h2>Privacy</h2>
     <p>KnightPuzzle uses anonymous cookies to remember your game progress and analyse how many individuals complete each daily puzzle.</p>
     <button id="delete-cookies" class="inline">Delete all progress and exit</button>
-    <button id="glitch" class="inline">Glitch</button>
     `;
 
     // Update week view
@@ -338,28 +337,6 @@ function navStats() {
                     window.localStorage.removeItem(cookie);
                 }
                 window.close();
-            }]]
-        )
-    })
-    document.getElementById("glitch").addEventListener("click", function () {
-        alertBox(
-            "Delete progress",
-            "Are you sure you want to baa!",
-            [["Cancel", function() {null}], ["OK", function() {
-                let arr = [];
-                for (let i=855; i>805; i--) {
-                    arr.push(i);
-                }
-                window.localStorage.setItem("kpu-stats", JSON.stringify({
-                    "streak":50,
-                    "streakdate":855,
-                    "maxstreak":50,
-                    "perfectgames":356,
-                    "totalgames":551,
-                    "gamedates":arr,
-                    "streakfreeze":false,
-                    "freezedates":[],
-                }))
             }]]
         )
     })
