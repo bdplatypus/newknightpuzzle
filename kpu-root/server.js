@@ -400,6 +400,8 @@ app.post("/beep", async (req, res) => {
     } catch (error) {
         console.log("Error writing file: "+error);
     }
+
+    res.json({});
 })
 
 app.use((req, res) => {
